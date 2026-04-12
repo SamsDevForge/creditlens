@@ -1,0 +1,26 @@
+transaction_date,description,amount,transaction_type
+01/05/2026,Morning Coffee,15.50,debit
+01/05/2026,Grocery Store,120.00,debit
+01/05/2026,Gas Station,45.00,debit
+02/05/2026,Online Subscription,345.50,debit
+02/05/2026,Book Store,25.00,debit
+02/05/2026,Online Subscription,345.50,debit
+03/05/2026,Freelance Payment,1500.00,credit
+03/05/2026,Suspicious Reversal,-1500.00,debit
+03/05/2026,Lunch,22.50,debit
+04/05/2026,Micro Txn 1,50.00,debit
+04/05/2026,Micro Txn 2,45.00,debit
+04/05/2026,Micro Txn 3,55.00,debit
+04/05/2026,Micro Txn 4,48.00,debit
+04/05/2026,Micro Txn 5,52.00,debit
+04/05/2026,Consultant Retainer,5000.00,debit
+04/05/2026,Micro Txn 6,60.00,debit
+04/05/2026,Micro Txn 7,49.00,debit
+04/05/2026,Micro Txn 8,51.00,debit
+04/05/2026,Micro Txn 9,53.00,debit
+04/05/2026,Micro Txn 10,47.00,debit
+05/05/2026,Bakery,12.00,debit
+05/05/2026,Offshore Wire Transfer,120000.00,debit
+05/05/2026,Movie Tickets,30.00,debit
+06/05/2026,Gym Membership,80.00,debit
+06/05/2026,Cafe,14.00,debit

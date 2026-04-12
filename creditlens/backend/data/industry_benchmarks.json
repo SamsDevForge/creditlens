@@ -1,0 +1,92 @@
+{
+  "_metadata": {
+    "source": "Compiled from NYU Damodaran Industry Averages, World Bank SME Finance Reports, and RBI Sector Financial Data (2023-2024)",
+    "last_updated": "2024-Q4",
+    "currency": "normalized_ratios",
+    "note": "All values are ratios/percentages. profit_margin and revenue_growth are decimal fractions. debt_to_equity is a ratio. current_ratio is a ratio."
+  },
+  "Technology": {
+    "profit_margin":    { "value": 0.183, "label": "18.3%", "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.44,  "label": "0.44x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.118, "label": "11.8%", "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 2.76,  "label": "2.76x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.72,  "label": "72.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Healthcare": {
+    "profit_margin":    { "value": 0.082, "label": "8.2%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.62,  "label": "0.62x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.071, "label": "7.1%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 2.12,  "label": "2.12x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.83,  "label": "83.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Financial Services": {
+    "profit_margin":    { "value": 0.147, "label": "14.7%", "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 2.10,  "label": "2.10x", "description": "Total debt divided by equity (high leverage is normal for financials)" },
+    "revenue_growth":   { "value": 0.088, "label": "8.8%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.12,  "label": "1.12x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.68,  "label": "68.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Manufacturing": {
+    "profit_margin":    { "value": 0.063, "label": "6.3%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.91,  "label": "0.91x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.053, "label": "5.3%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.78,  "label": "1.78x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.87,  "label": "87.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Retail": {
+    "profit_margin":    { "value": 0.038, "label": "3.8%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 1.15,  "label": "1.15x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.062, "label": "6.2%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.22,  "label": "1.22x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.92,  "label": "92.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Real Estate": {
+    "profit_margin":    { "value": 0.112, "label": "11.2%", "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 1.68,  "label": "1.68x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.044, "label": "4.4%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.45,  "label": "1.45x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.79,  "label": "79.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Construction": {
+    "profit_margin":    { "value": 0.048, "label": "4.8%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 1.35,  "label": "1.35x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.076, "label": "7.6%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.38,  "label": "1.38x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.90,  "label": "90.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Transportation": {
+    "profit_margin":    { "value": 0.055, "label": "5.5%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 1.22,  "label": "1.22x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.065, "label": "6.5%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.31,  "label": "1.31x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.88,  "label": "88.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Agriculture": {
+    "profit_margin":    { "value": 0.072, "label": "7.2%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.78,  "label": "0.78x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.043, "label": "4.3%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.55,  "label": "1.55x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.85,  "label": "85.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Education": {
+    "profit_margin":    { "value": 0.095, "label": "9.5%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.55,  "label": "0.55x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.089, "label": "8.9%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.92,  "label": "1.92x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.80,  "label": "80.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Other": {
+    "profit_margin":    { "value": 0.075, "label": "7.5%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.90,  "label": "0.90x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.060, "label": "6.0%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.65,  "label": "1.65x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.84,  "label": "84.0%", "description": "Operating expenses as % of revenue" }
+  },
+  "Unknown": {
+    "profit_margin":    { "value": 0.075, "label": "7.5%",  "description": "Net profit as % of revenue" },
+    "debt_to_equity":   { "value": 0.90,  "label": "0.90x", "description": "Total debt divided by shareholders equity" },
+    "revenue_growth":   { "value": 0.060, "label": "6.0%",  "description": "Year-over-year revenue growth" },
+    "current_ratio":    { "value": 1.65,  "label": "1.65x", "description": "Current assets divided by current liabilities" },
+    "expense_ratio":    { "value": 0.84,  "label": "84.0%", "description": "Operating expenses as % of revenue" }
+  }
+}

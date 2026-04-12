@@ -1,0 +1,62 @@
+date,description,amount,type,category
+2024-01-05,Client Invoice #INV-001,450000,credit,Revenue
+2024-01-12,Office Rent - January,85000,debit,Expense
+2024-01-15,Employee Salaries - Jan,220000,debit,Expense
+2024-01-22,Supplier Payment - Raw Materials,48000,debit,Expense
+2024-01-28,Consulting Revenue - Q4 Settlement,120000,credit,Revenue
+2024-02-03,Client Invoice #INV-002,380000,credit,Revenue
+2024-02-10,Office Rent - February,85000,debit,Expense
+2024-02-14,Employee Salaries - Feb,220000,debit,Expense
+2024-02-20,Utility Bills,12500,debit,Expense
+2024-02-25,Supplier Payment - Logistics,32000,debit,Expense
+2024-03-04,Client Invoice #INV-003,510000,credit,Revenue
+2024-03-11,Office Rent - March,85000,debit,Expense
+2024-03-15,Employee Salaries - Mar,220000,debit,Expense
+2024-03-19,Equipment Maintenance,28000,debit,Expense
+2024-03-28,Client Advance - Q2,75000,credit,Revenue
+2024-04-02,Client Invoice #INV-004,290000,credit,Revenue
+2024-04-09,Office Rent - April,85000,debit,Expense
+2024-04-15,Employee Salaries - Apr,220000,debit,Expense
+2024-04-20,Supplier Payment - Stock,65000,debit,Expense
+2024-04-26,Software Subscriptions,8500,debit,Expense
+2024-05-06,Client Invoice #INV-005,185000,credit,Revenue
+2024-05-11,Office Rent - May,85000,debit,Expense
+2024-05-15,Employee Salaries - May,220000,debit,Expense
+2024-05-22,Travel & Accommodation,18000,debit,Expense
+2024-05-29,Miscellaneous Expense,9500,debit,Expense
+2024-06-04,Client Invoice #INV-006,640000,credit,Revenue
+2024-06-08,LARGE TRANSFER - Unidentified,380000,debit,Expense
+2024-06-11,Office Rent - June,85000,debit,Expense
+2024-06-15,Employee Salaries - Jun,225000,debit,Expense
+2024-06-22,Marketing Campaign,42000,debit,Expense
+2024-06-29,Client Invoice #INV-007,210000,credit,Revenue
+2024-07-03,Client Invoice #INV-008,175000,credit,Revenue
+2024-07-10,Office Rent - July,85000,debit,Expense
+2024-07-15,Employee Salaries - Jul,225000,debit,Expense
+2024-07-18,GST Payment,55000,debit,Tax
+2024-07-25,Supplier Payment - Bulk Order,95000,debit,Expense
+2024-08-05,Client Invoice #INV-009,160000,credit,Revenue
+2024-08-11,Office Rent - August,85000,debit,Expense
+2024-08-15,Employee Salaries - Aug,225000,debit,Expense
+2024-08-20,Insurance Premium,24000,debit,Expense
+2024-08-28,Client Advance - Partial,50000,credit,Revenue
+2024-09-03,Client Invoice #INV-010,490000,credit,Revenue
+2024-09-10,Office Rent - September,85000,debit,Expense
+2024-09-15,Employee Salaries - Sep,225000,debit,Expense
+2024-09-20,Loan Repayment - EMI,75000,debit,Loan
+2024-09-27,Supplier Payment - Q3,88000,debit,Expense
+2024-10-04,Client Invoice #INV-011,320000,credit,Revenue
+2024-10-09,Office Rent - October,88000,debit,Expense
+2024-10-15,Employee Salaries - Oct,230000,debit,Expense
+2024-10-22,Equipment Purchase,145000,debit,Capital
+2024-10-29,Tax Advance Payment,62000,debit,Tax
+2024-11-05,Client Invoice #INV-012,405000,credit,Revenue
+2024-11-11,Office Rent - November,88000,debit,Expense
+2024-11-15,Employee Salaries - Nov,230000,debit,Expense
+2024-11-20,Marketing - Year End,38000,debit,Expense
+2024-11-28,Client Advance - Q1 2025,95000,credit,Revenue
+2024-12-03,Client Invoice #INV-013,555000,credit,Revenue
+2024-12-10,Office Rent - December,88000,debit,Expense
+2024-12-15,Employee Salaries - Dec,250000,debit,Expense
+2024-12-20,Bonus Payments - Staff,120000,debit,Expense
+2024-12-27,Supplier Settlement - Annual,110000,debit,Expense

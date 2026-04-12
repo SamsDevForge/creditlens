@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CreditLens — AI-powered corporate credit intelligence. Upload financial documents and get instant credit risk analysis with explainable AI in under 60 seconds." />
+  <title>CreditLens — AI-Powered Corporate Credit Intelligence</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ========== SVG ICON SPRITE ========== -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-bar-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="6" x2="9.01" y2="6"/><line x1="15" y1="6" x2="15.01" y2="6"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/><line x1="9" y1="14" x2="9.01" y2="14"/><line x1="15" y1="14" x2="15.01" y2="14"/><line x1="9" y1="18" x2="15" y2="18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+    <symbol id="i-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
+
+  <!-- ========== CINEMATIC TRANSITION LAYER ========== -->
+  <div id="ct-overlay" aria-hidden="true"></div>
+  <div id="ct-sweep" aria-hidden="true"></div>
+  <div id="ct-blackout" aria-hidden="true"></div>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav id="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo" aria-label="CreditLens Home">
+        <div class="nav-logo-icon" aria-hidden="true">
+          <svg class="icon" width="16" height="16"><use href="#i-search"/></svg>
+        </div>
+        <span class="nav-logo-text">Credit<span>Lens</span></span>
+      </a>
+
+      <div class="nav-links" role="menubar">
+        <a href="/" class="nav-link route-link" role="menuitem">Home</a>
+        <a href="/tools" class="nav-link route-link" role="menuitem">Tools</a>
+        <a href="/credit-analyzer" class="nav-link route-link" role="menuitem">Credit Analyzer</a>
+        <a href="/financial-analyzer" class="nav-link route-link" role="menuitem">Financial Analyzer</a>
+        <a href="/benchmark" class="nav-link route-link" role="menuitem">Benchmark</a>
+        <a href="/fraud-detection" class="nav-link route-link" role="menuitem">Fraud Detection</a>
+      </div>
+
+      <!-- Mobile menu toggle -->
+      <button class="nav-mobile-toggle hidden" id="mobile-menu-btn" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-actions">
+        <button class="btn-ghost" id="btn-signin">Sign In</button>
+        <button class="btn-primary" id="btn-get-started">Get Started</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HOME VIEW ========== -->
+  <main id="view-home" class="page-view active">
+    <section id="hero" aria-label="Hero">
+      <div class="hero-inner">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          Intelligent Credit Decisions
+        </div>
+
+        <h1 class="hero-title">
+          AI-Powered Corporate<br>Credit Intelligence.
+        </h1>
+
+        <p class="hero-subtitle">
+          CreditLens analyzes financial statements, legal filings, and real-time signals to generate an explainable credit risk report for any company&nbsp;—&nbsp;in under 60 seconds.
+        </p>
+
+        <p class="hero-tagline">"From documents to decisions. Instantly."</p>
+
+        <!-- Cinematic CTA -->
+        <div class="hero-cta-group">
+          <button id="btn-enter-system" class="btn-enter-system" aria-label="Enter the CreditLens analysis system">
+            <span class="btn-enter-system-glow" aria-hidden="true"></span>
+            <svg class="icon btn-enter-icon" width="18" height="18"><use href="#i-zap"/></svg>
+            Enter Analysis System
+          </button>
+          <p class="hero-cta-note">4 AI tools &bull; Real data &bull; Instant results</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== TOOLS PAGE VIEW ========== -->
+  <main id="view-tools" class="page-view hidden">
+    <section id="tools-hero" aria-label="Analysis Tools">
+      <div class="tools-page-inner">
+        <div class="tools-page-header">
+          <div class="hero-badge" style="margin-bottom:20px">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            Analysis Suite
+          </div>
+          <h1 class="tools-page-title">Choose Your Tool</h1>
+          <p class="tools-page-sub">Select an AI-powered instrument to begin your analysis.</p>
+        </div>
+
+        <div class="tools-page-grid">
+
+          <a href="/credit-analyzer" class="tool-page-card route-link" style="--card-i:0">
+            <div class="tool-page-card-accent"></div>
+            <div class="tool-page-card-icon">
+              <svg class="icon" width="26" height="26"><use href="#i-activity"/></svg>
+            </div>
+            <div class="tool-page-card-body">
+              <h3 class="tool-page-card-title">Credit Risk Analyzer</h3>
+              <p class="tool-page-card-desc">Evaluate a company’s creditworthiness using financial, behavioral, and risk signals.</p>
+            </div>
+            <div class="tool-page-card-action">
+              <span>Analyze Credit</span>
+              <svg class="icon" width="16" height="16"><use href="#i-search"/></svg>
+            </div>
+          </a>
+
+          <a href="/financial-analyzer" class="tool-page-card route-link" style="--card-i:1">
+            <div class="tool-page-card-accent" style="background:linear-gradient(135deg,#8B5CF6,#6366F1)"></div>
+            <div class="tool-page-card-icon" style="background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.2)">
+              <svg class="icon" width="26" height="26" style="color:#8B5CF6"><use href="#i-file"/></svg>
+            </div>
+            <div class="tool-page-card-body">
+              <h3 class="tool-page-card-title">AI Financial Records Analyzer</h3>
+              <p class="tool-page-card-desc">Use AI to uncover patterns, risks, and insights from financial transaction data.</p>
+            </div>
+            <div class="tool-page-card-action">
+              <span>Analyze Financials</span>
+              <svg class="icon" width="16" height="16"><use href="#i-cpu"/></svg>
+            </div>
+          </a>
+
+          <a href="/benchmark" class="tool-page-card route-link" style="--card-i:2">
+            <div class="tool-page-card-accent" style="background:linear-gradient(135deg,#10B981,#059669)"></div>
+            <div class="tool-page-card-icon" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.2)">
+              <svg class="icon" width="26" height="26" style="color:#10B981"><use href="#i-bar-chart"/></svg>
+            </div>
+            <div class="tool-page-card-body">
+              <h3 class="tool-page-card-title">Industry Benchmark Analyzer</h3>
+              <p class="tool-page-card-desc">Compare company performance against industry standards.</p>
+            </div>
+            <div class="tool-page-card-action">
+              <span>Run Benchmark</span>
+              <svg class="icon" width="16" height="16"><use href="#i-trending-up"/></svg>
+            </div>
+          </a>
+
+          <a href="/fraud-detection" class="tool-page-card route-link" style="--card-i:3">
+            <div class="tool-page-card-accent" style="background:linear-gradient(135deg,#EF4444,#F97316)"></div>
+            <div class="tool-page-card-icon" style="background:rgba(239,68,68,0.07);border-color:rgba(239,68,68,0.18)">
+              <svg class="icon" width="26" height="26" style="color:#EF4444"><use href="#i-shield"/></svg>
+            </div>
+            <div class="tool-page-card-body">
+              <h3 class="tool-page-card-title">Fraud &amp; Anomaly Detection</h3>
+              <p class="tool-page-card-desc">Detect unusual financial patterns and potential fraud risks.</p>
+            </div>
+            <div class="tool-page-card-action">
+              <span>Run Detection</span>
+              <svg class="icon" width="16" height="16"><use href="#i-alert-triangle"/></svg>
+            </div>
+          </a>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== CREDIT ANALYZER VIEW ========== -->
+  <main id="view-credit-analyzer" class="page-view relative hidden">
+  <section id="analysis-panel" aria-label="Credit Analysis">
+    <div class="panel-header">
+      <h2>Credit Risk Analyzer</h2>
+      <p>Evaluate a company’s creditworthiness using financial, behavioral, and risk signals.</p>
+      <div style="text-align: left; display: inline-block; margin-top: 16px; background: var(--bg-alt); padding: 16px 24px; border-radius: var(--radius); border: 1px solid var(--border-neutral);">
+        <strong style="color:var(--text-h); display:block; margin-bottom:8px; font-size:14px;">What it does:</strong>
+        <ul style="padding-left: 20px; margin: 0; line-height: 1.6; font-size: 13.5px; color:var(--text-b);">
+          <li>Analyzes financial statements and transaction patterns</li>
+          <li>Detects risk factors such as high debt and unstable cash flow</li>
+          <li>Generates a credit score, trust score, and risk level</li>
+          <li>Provides an explainable credit decision</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="analysis-card">
+      <!-- File Upload -->
+      <div id="upload-zone" class="upload-zone" role="button" tabindex="0"
+        aria-label="Upload financial document — drag and drop or click to browse">
+        <div class="upload-icon-wrap" id="upload-icon" aria-hidden="true">
+          <svg class="icon" width="28" height="28"><use href="#i-file"/></svg>
+        </div>
+        <div class="upload-text">
+          <h3>Drop your file here, or <span style="color:var(--primary)">browse</span></h3>
+          <p>We'll read and analyze it automatically</p>
+          <div class="formats">
+            <span class="format-badge">PDF</span>
+            <span style="color:var(--text-m);font-size:11px">or</span>
+            <span class="format-badge">CSV</span>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept=".pdf,.csv" aria-hidden="true" />
+      </div>
+
+      <!-- File display -->
+      <div id="file-display" class="file-display hidden">
+        <svg class="icon file-display-icon" width="20" height="20" id="file-type-icon"><use href="#i-file"/></svg>
+        <div>
+          <div class="file-display-name" id="file-name-text">file.csv</div>
+          <div class="file-display-size" id="file-size-text">&mdash;</div>
+        </div>
+        <button class="file-remove" id="btn-remove-file" aria-label="Remove file">
+          <svg class="icon" width="16" height="16"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="form-divider">
+        <div class="form-divider-line"></div>
+        <span class="form-divider-text">Company Profile</span>
+        <div class="form-divider-line"></div>
+      </div>
+
+      <!-- Profile Form -->
+      <form id="analysis-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="input-company">Company Name</label>
+            <input class="form-input" type="text" id="input-company" name="company_name"
+              placeholder="e.g. Acme Manufacturing Ltd." required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="input-loan">Loan Amount Requested (₹)</label>
+            <input class="form-input" type="number" id="input-loan" name="loan_amount"
+              placeholder="e.g. 5000000" min="0" required />
+          </div>
+        </div>
+
+        <div id="form-error" class="form-error hidden" role="alert"></div>
+
+        <div class="form-submit-row">
+          <button type="submit" class="btn-primary btn-primary-lg" id="btn-analyze">
+            <svg class="icon" width="18" height="18"><use href="#i-cpu"/></svg>
+            Analyze Credit
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+
+
+  <!-- ========== RESULTS SECTION ========== -->
+  <section id="results-section" class="hidden" aria-label="Analysis Results">
+    <div class="results-inner">
+
+      <!-- Header -->
+      <div class="results-header">
+        <div class="results-header-left">
+          <h2>Credit Analysis Report</h2>
+          <p id="result-timestamp">Generated just now</p>
+        </div>
+        <div>
+          <span class="company-badge" id="result-company-badge">
+            <svg class="icon" width="14" height="14"><use href="#i-building"/></svg>
+            <span id="result-company-name">Company</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Summary Banner (NEW) -->
+      <div class="summary-banner reveal" id="summary-banner">
+        <div class="summary-headline" id="summary-headline">Analysis Complete</div>
+        <div class="summary-decision" id="summary-decision"></div>
+      </div>
+
+      <!-- Scores Row -->
+      <div class="scores-row reveal">
+        <div class="score-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="score-ring-bg" cx="50" cy="50" r="45" />
+              <circle class="score-ring-fill" id="credit-ring" cx="50" cy="50" r="45" stroke="#6366F1" />
+            </svg>
+            <div class="score-value">
+              <span class="score-num" id="credit-score-num">&mdash;</span>
+              <span class="score-denom">/ 100</span>
+            </div>
+          </div>
+          <div class="score-label">Credit Score</div>
+        </div>
+        <div class="score-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="score-ring-bg" cx="50" cy="50" r="45" />
+              <circle class="score-ring-fill" id="trust-ring" cx="50" cy="50" r="45" stroke="#8B5CF6" />
+            </svg>
+            <div class="score-value">
+              <span class="score-num" id="trust-score-num">&mdash;</span>
+              <span class="score-denom">/ 100</span>
+            </div>
+          </div>
+          <div class="score-label">Trust Score</div>
+        </div>
+        <div class="risk-level-card">
+          <svg class="icon risk-icon" id="risk-icon" width="36" height="36"><use href="#i-shield"/></svg>
+          <div class="risk-badge" id="risk-badge">&mdash;</div>
+          <div class="risk-card-label">Risk Classification</div>
+        </div>
+      </div>
+
+      <!-- Insights Row (NEW) -->
+      <div class="insights-row reveal" id="insights-row">
+        <div class="insight-card" id="insight-financial">
+          <svg class="icon insight-icon" width="20" height="20"><use href="#i-heart"/></svg>
+          <div class="insight-score" id="insight-financial-score">--</div>
+          <div class="insight-label" id="insight-financial-label">Financial Health</div>
+        </div>
+        <div class="insight-card" id="insight-cashflow">
+          <svg class="icon insight-icon" width="20" height="20"><use href="#i-activity"/></svg>
+          <div class="insight-score" id="insight-cashflow-score">--</div>
+          <div class="insight-label" id="insight-cashflow-label">Cash Flow</div>
+        </div>
+        <div class="insight-card" id="insight-risk">
+          <svg class="icon insight-icon" width="20" height="20"><use href="#i-target"/></svg>
+          <div class="insight-score" id="insight-risk-score">--</div>
+          <div class="insight-label" id="insight-risk-label">Risk Profile</div>
+        </div>
+      </div>
+
+      <!-- Risk Flags -->
+      <div class="results-card reveal">
+        <div class="results-card-title">
+          <div class="results-card-title-icon icon-amber">
+            <svg class="icon" width="16" height="16"><use href="#i-alert-triangle"/></svg>
+          </div>
+          Risk Flags Detected
+        </div>
+        <ul class="risk-flags-list" id="risk-flags-list" aria-label="Risk flags"></ul>
+      </div>
+
+      <!-- Explanation -->
+      <div class="results-card reveal">
+        <div class="results-card-title">
+          <div class="results-card-title-icon icon-indigo">
+            <svg class="icon" width="16" height="16"><use href="#i-cpu"/></svg>
+          </div>
+          AI Analysis Report
+        </div>
+        <p class="explanation-text" id="explanation-text"></p>
+      </div>
+
+      <!-- LLM Financial Analyzer Section (NEW) -->
+      <div class="results-card reveal hidden" id="llm-insights-card">
+        <div class="results-card-title">
+          <div class="results-card-title-icon icon-indigo">
+            <svg class="icon" width="16" height="16"><use href="#i-cpu"/></svg>
+          </div>
+          AI Financial Insights
+        </div>
+        <div class="llm-insights-wrapper">
+          <div class="llm-summary-box">
+            <h4 class="llm-heading">Summary</h4>
+            <p id="llm-summary-text">&mdash;</p>
+          </div>
+          
+          <div class="llm-metrics-grid">
+            <div class="llm-metric">
+              <span class="llm-metric-label">Pattern Trend</span>
+              <span class="llm-metric-value" id="llm-trend">&mdash;</span>
+            </div>
+            <div class="llm-metric">
+              <span class="llm-metric-label">AI Confidence</span>
+              <span class="llm-metric-value" id="llm-confidence">&mdash;</span>
+            </div>
+          </div>
+
+          <div class="llm-box-row">
+            <div class="llm-half-box">
+              <h4 class="llm-heading">Key Insights</h4>
+              <ul class="llm-list" id="llm-key-insights"></ul>
+            </div>
+            <div class="llm-half-box">
+              <h4 class="llm-heading">Risk Flags Overview</h4>
+              <ul class="llm-list llm-risk-list" id="llm-risk-flags"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cash Flow Chart -->
+      <div class="results-card reveal" id="chart-card">
+        <div class="results-card-title">
+          <div class="results-card-title-icon icon-green">
+            <svg class="icon" width="16" height="16"><use href="#i-trending-up"/></svg>
+          </div>
+          Cash Flow Overview
+        </div>
+        <div class="chart-container">
+          <canvas id="cashflow-chart" aria-label="Cash flow chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Orchestrator Notes (NEW) -->
+      <div class="orchestrator-card reveal" id="orchestrator-card">
+        <div class="results-card-title">
+          <div class="results-card-title-icon icon-neutral">
+            <svg class="icon" width="16" height="16"><use href="#i-layers"/></svg>
+          </div>
+          AI Pipeline Details
+        </div>
+        <div class="orchestrator-grid" id="orchestrator-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="results-actions">
+        <button class="btn-secondary" id="btn-new-analysis">
+          <svg class="icon" width="16" height="16"><use href="#i-rotate"/></svg>
+          New Analysis
+        </button>
+        <button class="btn-primary" id="btn-download-report">
+          <svg class="icon" width="16" height="16"><use href="#i-download"/></svg>
+          Download Report
+        </button>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- ========== FINANCIAL ANALYZER VIEW ========== -->
+  <main id="view-financial-analyzer" class="page-view relative hidden">
+    <section id="fin-analysis-panel" aria-label="Financial Records Analysis">
+      <div class="panel-header">
+        <h2>AI Financial Records Analyzer</h2>
+        <p>Use AI to uncover patterns, risks, and insights from financial transaction data.</p>
+        <div style="text-align: left; display: inline-block; margin-top: 16px; background: var(--bg-alt); padding: 16px 24px; border-radius: var(--radius); border: 1px solid var(--border-neutral);">
+          <strong style="color:var(--text-h); display:block; margin-bottom:8px; font-size:14px;">What it does:</strong>
+          <ul style="padding-left: 20px; margin: 0; line-height: 1.6; font-size: 13.5px; color:var(--text-b);">
+            <li>Processes uploaded CSV financial records</li>
+            <li>Identifies trends, irregularities, and volatility</li>
+            <li>Highlights potential risk signals and inconsistencies</li>
+            <li>Generates structured insights using AI analysis</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analysis-card">
+        <!-- File Upload -->
+        <div id="fin-upload-zone" class="upload-zone" role="button" tabindex="0"
+          aria-label="Upload financial document — drag and drop or click to browse">
+          <div class="upload-icon-wrap" id="fin-upload-icon" aria-hidden="true">
+            <svg class="icon" width="28" height="28"><use href="#i-file"/></svg>
+          </div>
+          <div class="upload-text">
+            <h3>Drop your CSV file here, or <span style="color:var(--primary)">browse</span></h3>
+            <p>Upload your financial records CSV to get deep AI-driven insights and real risk pattern analysis.</p>
+            <div class="formats">
+              <span class="format-badge">CSV</span>
+            </div>
+          </div>
+          <input type="file" id="fin-file-input" accept=".csv" aria-hidden="true" />
+        </div>
+
+        <!-- File display -->
+        <div id="fin-file-display" class="file-display hidden">
+          <svg class="icon file-display-icon" width="20" height="20" id="fin-file-type-icon"><use href="#i-file"/></svg>
+          <div>
+            <div class="file-display-name" id="fin-file-name-text">file.csv</div>
+            <div class="file-display-size" id="fin-file-size-text">&mdash;</div>
+          </div>
+          <button class="file-remove" id="fin-btn-remove-file" aria-label="Remove file">
+            <svg class="icon" width="16" height="16"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <form id="financial-form" novalidate>
+
+          <div id="fin-form-error" class="form-error hidden" role="alert"></div>
+          <div class="form-submit-row" style="margin-top:24px">
+            <button type="submit" class="btn-primary btn-primary-lg" id="btn-analyze-fin">
+              <svg class="icon" width="18" height="18"><use href="#i-cpu"/></svg>
+              Analyze Financial Data
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Financial Analyzer Results Section -->
+    <section id="fin-results-section" class="hidden" aria-label="Analysis Results">
+      <div class="results-inner" style="max-width: 820px; margin: 0 auto; padding-top: 40px; padding-bottom: 80px;">
+        
+        <div class="results-header" style="margin-bottom:24px">
+          <div class="results-header-left">
+            <h2>AI Financial Insights</h2>
+            <p id="fin-result-timestamp">Generated just now</p>
+          </div>
+        </div>
+
+        <div class="results-card reveal" style="display:block; opacity:1">
+          <div class="llm-insights-wrapper" style="border:none; padding:0; background:transparent">
+            <div class="llm-summary-box">
+              <h4 class="llm-heading">Summary</h4>
+              <p id="fin-llm-summary-text">&mdash;</p>
+            </div>
+            
+            <div class="llm-metrics-grid">
+              <div class="llm-metric">
+                <span class="llm-metric-label">Pattern Trend</span>
+                <span class="llm-metric-value" id="fin-llm-trend">&mdash;</span>
+              </div>
+              <div class="llm-metric">
+                <span class="llm-metric-label">AI Confidence</span>
+                <span class="llm-metric-value" id="fin-llm-confidence">&mdash;</span>
+              </div>
+            </div>
+
+            <div class="llm-box-row">
+              <div class="llm-half-box">
+                <h4 class="llm-heading">Key Insights</h4>
+                <ul class="llm-list" id="fin-llm-key-insights"></ul>
+              </div>
+              <div class="llm-half-box">
+                <h4 class="llm-heading">Risk Flags Overview</h4>
+                <ul class="llm-list llm-risk-list" id="fin-llm-risk-flags"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-actions" style="margin-top:24px">
+          <button class="btn-secondary" id="btn-new-analysis-fin">
+            <svg class="icon" width="16" height="16"><use href="#i-rotate"/></svg>
+            New Analysis
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== BENCHMARK ANALYZER VIEW ========== -->
+  <main id="view-benchmark" class="page-view relative hidden">
+    <section id="bm-panel" aria-label="Industry Benchmark Analysis">
+      <div class="panel-header">
+        <h2>Industry Benchmark Analyzer</h2>
+        <p>Compare company performance against industry standards.</p>
+        <div style="text-align: left; display: inline-block; margin-top: 16px; background: var(--bg-alt); padding: 16px 24px; border-radius: var(--radius); border: 1px solid var(--border-neutral);">
+          <strong style="color:var(--text-h); display:block; margin-bottom:8px; font-size:14px;">What it does:</strong>
+          <ul style="padding-left: 20px; margin: 0; line-height: 1.6; font-size: 13.5px; color:var(--text-b);">
+            <li>Evaluates key financial metrics against industry averages</li>
+            <li>Highlights underperformance and strengths</li>
+            <li>Provides contextual insights beyond raw data</li>
+            <li>Helps assess relative financial health</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analysis-card">
+        <form id="benchmark-form" novalidate>
+
+          <div class="form-divider" style="margin-top:0; margin-bottom:20px">
+            <div class="form-divider-line"></div>
+            <span class="form-divider-text">Company Details</span>
+            <div class="form-divider-line"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="bm-input-company">Company Name</label>
+              <input class="form-input" type="text" id="bm-input-company" name="company_name"
+                placeholder="e.g. Apple Inc, Infosys Ltd" required />
+              <p style="font-size:11px; color:var(--text-m); margin-top:6px; margin-bottom:0">
+                Enter a publicly listed company name. We'll look up real financials via Polygon.io for comparison.
+              </p>
+            </div>
+          </div>
+
+          <div id="bm-form-error" class="form-error hidden" role="alert"></div>
+
+          <div class="form-submit-row" style="margin-top:24px">
+            <button type="submit" class="btn-primary btn-primary-lg" id="btn-run-benchmark">
+              <svg class="icon" width="18" height="18"><use href="#i-bar-chart"/></svg>
+              Run Benchmark Analysis
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+
+
+    <!-- Benchmark Results -->
+    <section id="bm-results-section" class="hidden" aria-label="Benchmark Results">
+      <div class="results-inner">
+
+        <!-- Header -->
+        <div class="results-header">
+          <div class="results-header-left">
+            <h2>Industry Benchmark Report</h2>
+            <p id="bm-result-timestamp">Generated just now</p>
+          </div>
+          <div>
+            <span class="company-badge" id="bm-company-badge">
+              <svg class="icon" width="14" height="14"><use href="#i-building"/></svg>
+              <span id="bm-result-company-name">Company</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Summary Banner -->
+        <div class="summary-banner reveal" id="bm-summary-banner">
+          <div class="summary-headline" id="bm-summary-headline">Benchmark Complete</div>
+          <div class="summary-decision" id="bm-summary-decision"></div>
+        </div>
+
+        <!-- Industry & Data Source -->
+        <div class="bm-meta-row reveal" id="bm-meta-row">
+          <div class="bm-meta-item">
+            <span class="bm-meta-label">Industry</span>
+            <span class="bm-meta-value" id="bm-industry-name">—</span>
+          </div>
+          <div class="bm-meta-item">
+            <span class="bm-meta-label">Data Source</span>
+            <span class="bm-meta-value" id="bm-data-source">—</span>
+          </div>
+          <div class="bm-meta-item">
+            <span class="bm-meta-label">Metrics Compared</span>
+            <span class="bm-meta-value" id="bm-total-metrics">—</span>
+          </div>
+        </div>
+
+        <!-- Overall Score Bar -->
+        <div class="bm-score-row reveal" id="bm-score-row">
+          <div class="bm-score-block bm-block-better">
+            <div class="bm-score-num" id="bm-count-better">0</div>
+            <div class="bm-score-label">Above Industry</div>
+          </div>
+          <div class="bm-score-block bm-block-neutral">
+            <div class="bm-score-num" id="bm-count-neutral">0</div>
+            <div class="bm-score-label">At Par</div>
+          </div>
+          <div class="bm-score-block bm-block-worse">
+            <div class="bm-score-num" id="bm-count-worse">0</div>
+            <div class="bm-score-label">Below Industry</div>
+          </div>
+        </div>
+
+        <!-- Metric Comparison Cards -->
+        <div class="results-card reveal" id="bm-metrics-card">
+          <div class="results-card-title">
+            <div class="results-card-title-icon icon-indigo">
+              <svg class="icon" width="16" height="16"><use href="#i-bar-chart"/></svg>
+            </div>
+            Metric-by-Metric Comparison
+          </div>
+          <div class="bm-metrics-grid" id="bm-metrics-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="bm-legend reveal">
+          <span class="bm-legend-item bm-legend-better">
+            <span class="bm-legend-dot"></span>Above Industry Average
+          </span>
+          <span class="bm-legend-item bm-legend-neutral">
+            <span class="bm-legend-dot"></span>Within 5% of Average
+          </span>
+          <span class="bm-legend-item bm-legend-worse">
+            <span class="bm-legend-dot"></span>Below Industry Average
+          </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="results-actions">
+          <button class="btn-secondary" id="btn-new-benchmark">
+            <svg class="icon" width="16" height="16"><use href="#i-rotate"/></svg>
+            New Benchmark
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FRAUD DETECTION VIEW ========== -->
+  <main id="view-fraud-detection" class="page-view relative hidden">
+    <section id="fd-panel" aria-label="Fraud &amp; Anomaly Detection">
+      <div class="panel-header">
+        <h2>Fraud &amp; Anomaly Detection</h2>
+        <p>Detect unusual financial patterns and potential fraud risks.</p>
+        <div style="text-align: left; display: inline-block; margin-top: 16px; background: var(--bg-alt); padding: 16px 24px; border-radius: var(--radius); border: 1px solid var(--border-neutral);">
+          <strong style="color:var(--text-h); display:block; margin-bottom:8px; font-size:14px;">What it does:</strong>
+          <ul style="padding-left: 20px; margin: 0; line-height: 1.6; font-size: 13.5px; color:var(--text-b);">
+            <li>Identifies abnormal transactions and spikes</li>
+            <li>Detects inconsistencies in financial behavior</li>
+            <li>Flags suspicious activity using statistical analysis</li>
+            <li>Assigns a risk score based on anomalies</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analysis-card">
+        <!-- Upload zone -->
+        <div id="fd-upload-zone" class="upload-zone" role="button" tabindex="0"
+          aria-label="Upload transaction CSV — drag and drop or click to browse">
+          <div class="upload-icon-wrap" id="fd-upload-icon" aria-hidden="true">
+            <svg class="icon" width="28" height="28"><use href="#i-shield"/></svg>
+          </div>
+          <div class="upload-text">
+            <h3>Drop your transaction CSV here, or <span style="color:var(--primary)">browse</span></h3>
+            <p>Required columns: <code>amount</code> (or <code>net_amount</code> / <code>value</code>). Optional: <code>date</code>, <code>description</code>.</p>
+            <div class="formats">
+              <span class="format-badge">CSV</span>
+            </div>
+          </div>
+          <input type="file" id="fd-file-input" accept=".csv" aria-hidden="true" />
+        </div>
+
+        <!-- File display -->
+        <div id="fd-file-display" class="file-display hidden">
+          <svg class="icon file-display-icon" width="20" height="20"><use href="#i-file"/></svg>
+          <div>
+            <div class="file-display-name" id="fd-file-name-text">file.csv</div>
+            <div class="file-display-size" id="fd-file-size-text">&mdash;</div>
+          </div>
+          <button class="file-remove" id="fd-btn-remove-file" aria-label="Remove file">
+            <svg class="icon" width="16" height="16"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div id="fd-form-error" class="form-error hidden" role="alert"></div>
+
+        <div class="form-submit-row" style="margin-top:24px">
+          <button type="button" class="btn-primary btn-primary-lg" id="btn-run-fraud">
+            <svg class="icon" width="18" height="18"><use href="#i-shield"/></svg>
+            Run Fraud Detection
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Fraud Detection Results -->
+    <section id="fd-results-section" class="hidden" aria-label="Fraud Detection Results">
+      <div class="results-inner">
+
+        <!-- Header -->
+        <div class="results-header">
+          <div class="results-header-left">
+            <h2>Fraud &amp; Anomaly Report</h2>
+            <p id="fd-result-timestamp">Generated just now</p>
+          </div>
+          <div>
+            <span class="fd-risk-level-badge" id="fd-risk-level-badge">&mdash;</span>
+          </div>
+        </div>
+
+        <!-- Risk Score Gauge + Stats Strip -->
+        <div class="fd-hero-row reveal">
+          <!-- Gauge -->
+          <div class="fd-gauge-card">
+            <svg class="fd-gauge" viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="fd-gauge-bg" cx="80" cy="80" r="65"/>
+              <circle class="fd-gauge-fill" id="fd-gauge-fill" cx="80" cy="80" r="65"
+                stroke-dasharray="408.41" stroke-dashoffset="408.41"/>
+            </svg>
+            <div class="fd-gauge-center">
+              <div class="fd-gauge-score" id="fd-risk-score-num">—</div>
+              <div class="fd-gauge-label">Risk Score</div>
+            </div>
+          </div>
+          <!-- Stats -->
+          <div class="fd-stats-grid">
+            <div class="fd-stat-item">
+              <div class="fd-stat-value" id="fd-stat-total">—</div>
+              <div class="fd-stat-label">Transactions</div>
+            </div>
+            <div class="fd-stat-item fd-stat-item--alert">
+              <div class="fd-stat-value" id="fd-stat-anomalies">—</div>
+              <div class="fd-stat-label">Anomalies Found</div>
+            </div>
+            <div class="fd-stat-item">
+              <div class="fd-stat-value" id="fd-stat-mean">—</div>
+              <div class="fd-stat-label">Mean Amount</div>
+            </div>
+            <div class="fd-stat-item">
+              <div class="fd-stat-value" id="fd-stat-volume">—</div>
+              <div class="fd-stat-label">Total Volume</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Method Breakdown -->
+        <div class="results-card reveal" id="fd-methods-card">
+          <div class="results-card-title">
+            <div class="results-card-title-icon icon-indigo">
+              <svg class="icon" width="16" height="16"><use href="#i-layers"/></svg>
+            </div>
+            Detection Methods
+          </div>
+          <div class="fd-method-pills" id="fd-method-pills">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Anomaly List -->
+        <div class="results-card reveal" id="fd-anomaly-card">
+          <div class="results-card-title">
+            <div class="results-card-title-icon icon-red">
+              <svg class="icon" width="16" height="16"><use href="#i-alert-triangle"/></svg>
+            </div>
+            Suspicious Transactions
+          </div>
+          <div id="fd-anomaly-list" class="fd-anomaly-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="results-actions">
+          <button class="btn-secondary" id="btn-new-fraud-detection">
+            <svg class="icon" width="16" height="16"><use href="#i-rotate"/></svg>
+            New Detection
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+
+  <footer id="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-logo">Credit<span>Lens</span></div>
+      <p class="footer-text">AI-powered corporate credit intelligence platform</p>
+      <span class="footer-badge">Built for Hackathon Demo</span>
+    </div>
+  </footer>
+
+  <!-- ================================================================
+       MODALS
+       ================================================================ -->
+
+  <!-- About Modal -->
+  <div id="about-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-window">
+      <button class="modal-close" aria-label="Close About modal" data-close="about-modal">
+        <svg class="icon" width="18" height="18"><use href="#i-x"/></svg>
+      </button>
+      <h2 class="modal-title" id="about-title">Built for the speed of modern lending.</h2>
+      <div class="about-card">
+        <p>CreditLens was built to solve a problem every credit analyst knows too well — too much data, too little time, and too many risks hidden in plain sight. Corporate lending decisions that once took days can now be made in under a minute, with full explainability and zero guesswork.</p>
+        <p>We combine the power of large language models, real-time data analysis, and financial intelligence into a single seamless workflow — built for banks, NBFCs, and fintech lenders who need to move fast without compromising on diligence.</p>
+        <div class="about-tagline">"From documents to decisions. Instantly."</div>
+      </div>
+      <div class="about-stats">
+        <div class="about-stat">
+          <div class="about-stat-num">&lt; 60s</div>
+          <div class="about-stat-desc">Average report generation time</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">3 Signals</div>
+          <div class="about-stat-desc">Financial · Legal · Sentiment</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">100%</div>
+          <div class="about-stat-desc">Explainable. Every time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works Modal -->
+  <div id="howitworks-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="hiw-title">
+    <div class="modal-window">
+      <button class="modal-close" aria-label="Close How It Works modal" data-close="howitworks-modal">
+        <svg class="icon" width="18" height="18"><use href="#i-x"/></svg>
+      </button>
+      <h2 class="modal-title" id="hiw-title">Four steps. Sixty seconds. Full clarity.</h2>
+      <div class="steps-list">
+        <div class="step-item">
+          <span class="step-num" aria-hidden="true">1</span>
+          <div class="step-text">
+            <h4>Upload</h4>
+            <p>Upload the company's financial document. CreditLens accepts PDF and CSV files. No account setup, no data entry.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div class="step-text">
+            <h4>AI Reads &amp; Analyzes</h4>
+            <p>Our AI agents read the document and run parallel analysis — financial ratios, cash flow patterns, anomaly detection, and risk signals.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div class="step-text">
+            <h4>Score is Calculated</h4>
+            <p>Financial data and contextual signals are combined into a 0–100 credit score across multiple dimensions: financial health, cash flow, and risk profile.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <span class="step-num" aria-hidden="true">4</span>
+          <div class="step-text">
+            <h4>Report is Ready</h4>
+            <p>A fully explainable credit appraisal report is generated instantly with risk flags, score breakdown, and lending recommendation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Modal -->
+  <div id="features-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="features-title">
+    <div class="modal-window modal-window--wide">
+      <button class="modal-close" aria-label="Close Features modal" data-close="features-modal">
+        <svg class="icon" width="18" height="18"><use href="#i-x"/></svg>
+      </button>
+      <h2 class="modal-title" id="features-title">Everything a credit analyst needs. Nothing they don't.</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon" width="20" height="20"><use href="#i-file"/></svg>
+          </div>
+          <h4>Smart Document Ingestion</h4>
+          <p>Upload any company's financial file — balance sheets, GST returns, P&amp;L statements, or bank statements in PDF or CSV. CreditLens reads and understands it automatically.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon" width="20" height="20"><use href="#i-globe"/></svg>
+          </div>
+          <h4>Real-Time Risk Intelligence</h4>
+          <p>Our AI agent analyzes news articles, court filings, and regulatory signals — flagging fraud, lawsuits, default, and insolvency signals instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon" width="20" height="20"><use href="#i-shield"/></svg>
+          </div>
+          <h4>Explainable Risk Score</h4>
+          <p>Every score comes with a full breakdown — financial health, cash flow stability, and risk exposure — so analysts can defend every decision with data, not instinct.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon" width="20" height="20"><use href="#i-zap"/></svg>
+          </div>
+          <h4>Instant Report Generation</h4>
+          <p>Get a clean, structured credit appraisal report in under 60 seconds. Downloadable, shareable, and audit-ready.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LOADING OVERLAY ========== -->
+  <div id="loading-overlay" class="hidden" role="status" aria-label="Analyzing financial data">
+    <div class="loading-card">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h2 class="loading-title">Analyzing financial signals…</h2>
+      <p class="loading-sub">Our AI agents are evaluating your documents</p>
+
+      <div class="loading-steps" aria-live="polite">
+        <div class="loading-step" id="lstep-1">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-file"/></svg>
+          <span>Reading documents</span>
+        </div>
+        <div class="loading-step" id="lstep-2">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-bar-chart"/></svg>
+          <span>Running financial analysis</span>
+        </div>
+        <div class="loading-step" id="lstep-3">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-eye"/></svg>
+          <span>Detecting risk patterns</span>
+        </div>
+        <div class="loading-step" id="lstep-4">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-layers"/></svg>
+          <span>Generating report</span>
+        </div>
+      </div>
+
+      <div class="progress-bar-outer">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bm-loading-overlay" class="hidden" role="status" aria-label="Running benchmark analysis">
+    <div class="loading-card">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <h2 class="loading-title">Benchmarking against industry…</h2>
+      <p class="loading-sub">Fetching real financials and comparing against industry averages</p>
+      <div class="loading-steps" aria-live="polite">
+        <div class="loading-step" id="blstep-1">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-globe"/></svg>
+          <span>Fetching company financials</span>
+        </div>
+        <div class="loading-step" id="blstep-2">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-layers"/></svg>
+          <span>Loading industry benchmarks</span>
+        </div>
+        <div class="loading-step" id="blstep-3">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-bar-chart"/></svg>
+          <span>Computing comparison metrics</span>
+        </div>
+        <div class="loading-step" id="blstep-4">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-check-circle"/></svg>
+          <span>Generating report</span>
+        </div>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-fill" id="bm-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fd-loading-overlay" class="hidden" role="status" aria-label="Running fraud detection">
+    <div class="loading-card">
+      <div class="loading-spinner loading-spinner--red" aria-hidden="true"></div>
+      <h2 class="loading-title">Scanning for anomalies&hellip;</h2>
+      <p class="loading-sub">Running 7 detection methods on your transaction data</p>
+      <div class="loading-steps" aria-live="polite">
+        <div class="loading-step" id="fdstep-1">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-file"/></svg>
+          <span>Parsing transaction CSV</span>
+        </div>
+        <div class="loading-step" id="fdstep-2">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-activity"/></svg>
+          <span>Running statistical outlier detection</span>
+        </div>
+        <div class="loading-step" id="fdstep-3">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-cpu"/></svg>
+          <span>Applying Isolation Forest ML model</span>
+        </div>
+        <div class="loading-step" id="fdstep-4">
+          <svg class="icon step-icon" width="18" height="18"><use href="#i-alert-triangle"/></svg>
+          <span>Scoring risk &amp; compiling report</span>
+        </div>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-fill progress-bar-fill--red" id="fd-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+
+  <!-- Hackwarts Watermark -->
+  <img src="/static/hackwarts.png" class="hackwarts-watermark" alt="Made for Hackwarts" aria-hidden="true" />
+</body>
+</html>
