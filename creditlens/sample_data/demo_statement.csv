@@ -1,0 +1,75 @@
+date,description,amount,type,category
+2026-01-3,Client retainer · Atlas,128500,credit,Client services
+2026-01-6,Office lease,24000,debit,Operations
+2026-01-8,Project milestone · Cedar,71200,credit,Projects
+2026-01-12,Team payroll,86200,debit,Payroll
+2026-01-14,Software subscriptions,6800,debit,Software
+2026-01-16,Client retainer · Juniper,57500,credit,Client services
+2026-01-18,Cloud hosting,4550,debit,Software
+2026-01-21,Supplier materials,17900,debit,Operations
+2026-01-23,Workshop income,13200,credit,Projects
+2026-01-25,Travel & logistics,6000,debit,Travel
+2026-01-27,Consulting engagement,19500,credit,Client services
+2026-01-28,Utilities,3590,debit,Operations
+2026-02-3,Client retainer · Atlas,137000,credit,Client services
+2026-02-6,Office lease,24000,debit,Operations
+2026-02-8,Project milestone · Cedar,74400,credit,Projects
+2026-02-12,Team payroll,87400,debit,Payroll
+2026-02-14,Software subscriptions,6800,debit,Software
+2026-02-16,Client retainer · Juniper,60000,credit,Client services
+2026-02-18,Cloud hosting,4900,debit,Software
+2026-02-21,Supplier materials,18800,debit,Operations
+2026-02-23,Workshop income,14400,credit,Projects
+2026-02-25,Travel & logistics,6400,debit,Travel
+2026-02-27,Consulting engagement,21000,credit,Client services
+2026-02-28,Utilities,3680,debit,Operations
+2026-03-3,Client retainer · Atlas,145500,credit,Client services
+2026-03-6,Office lease,24000,debit,Operations
+2026-03-8,Project milestone · Cedar,77600,credit,Projects
+2026-03-12,Team payroll,88600,debit,Payroll
+2026-03-14,Software subscriptions,6800,debit,Software
+2026-03-16,Client retainer · Juniper,62500,credit,Client services
+2026-03-18,Cloud hosting,5250,debit,Software
+2026-03-21,Supplier materials,19700,debit,Operations
+2026-03-23,Workshop income,15600,credit,Projects
+2026-03-25,Travel & logistics,6800,debit,Travel
+2026-03-27,Consulting engagement,22500,credit,Client services
+2026-03-28,Utilities,3770,debit,Operations
+2026-04-3,Client retainer · Atlas,154000,credit,Client services
+2026-04-6,Office lease,24000,debit,Operations
+2026-04-8,Project milestone · Cedar,80800,credit,Projects
+2026-04-12,Team payroll,89800,debit,Payroll
+2026-04-14,Software subscriptions,6800,debit,Software
+2026-04-16,Client retainer · Juniper,65000,credit,Client services
+2026-04-18,Cloud hosting,5600,debit,Software
+2026-04-21,Supplier materials,20600,debit,Operations
+2026-04-23,Workshop income,16800,credit,Projects
+2026-04-25,Travel & logistics,7200,debit,Travel
+2026-04-27,Consulting engagement,24000,credit,Client services
+2026-04-28,Utilities,3860,debit,Operations
+2026-05-3,Client retainer · Atlas,162500,credit,Client services
+2026-05-6,Office lease,24000,debit,Operations
+2026-05-8,Project milestone · Cedar,84000,credit,Projects
+2026-05-12,Team payroll,91000,debit,Payroll
+2026-05-14,Software subscriptions,6800,debit,Software
+2026-05-16,Client retainer · Juniper,67500,credit,Client services
+2026-05-18,Cloud hosting,5950,debit,Software
+2026-05-21,Supplier materials,21500,debit,Operations
+2026-05-23,Workshop income,18000,credit,Projects
+2026-05-25,Travel & logistics,7600,debit,Travel
+2026-05-27,Consulting engagement,25500,credit,Client services
+2026-05-28,Utilities,3950,debit,Operations
+2026-06-3,Client retainer · Atlas,171000,credit,Client services
+2026-06-6,Office lease,24000,debit,Operations
+2026-06-8,Project milestone · Cedar,87200,credit,Projects
+2026-06-12,Team payroll,92200,debit,Payroll
+2026-06-14,Software subscriptions,6800,debit,Software
+2026-06-16,Client retainer · Juniper,70000,credit,Client services
+2026-06-18,Cloud hosting,6300,debit,Software
+2026-06-21,Supplier materials,22400,debit,Operations
+2026-06-23,Workshop income,19200,credit,Projects
+2026-06-25,Travel & logistics,8000,debit,Travel
+2026-06-27,Consulting engagement,27000,credit,Client services
+2026-06-28,Utilities,4040,debit,Operations
+2026-04-21,Supplier materials,20600,debit,Operations
+2026-05-24,Equipment purchase,220000,debit,Equipment

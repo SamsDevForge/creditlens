@@ -1,10 +1,1 @@
-fastapi
-uvicorn[standard]
-pandas
-numpy
-python-multipart
-pdfplumber
-scikit-learn
-python-dotenv
-httpx
-google-genai
+-r ../../requirements.txt

@@ -1,1487 +1,199 @@
-/* ================================================================
-   CreditLens — app.js (v2 — JSON-driven)
-   Frontend logic: modals, upload, API calls, JSON→UI rendering
-   ================================================================ */
-
 'use strict';
-
-// ================================================================
-// CONFIG
-// ================================================================
-const API_BASE = '';
-
-// ================================================================
-// STATE
-// ================================================================
-let state = {
-  uploadedFile: null,
-  fileId: null,
-  fileType: null,
-  chart: null,
+const $ = (selector) => document.querySelector(selector);
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  chart:'<path d="M4 3v17h17M8 15v-4m5 4V7m5 8V4"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/>',
+  flag:'<path d="M5 21V3m0 1c5-5 9 5 15 0v10c-6 5-10-5-15 0"/>',
+  compare:'<path d="M3 7h16m-4-4 4 4-4 4M21 17H5m4-4-4 4 4 4"/>',
+  calculator:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/>',
+  folder:'<path d="M3 6h6l2 2h10v11H3zM3 6V4h6l2 2h8v2"/>',
+  book:'<path d="M12 5v16M3 3c4 0 6 0 9 2 3-2 5-2 9-2v15c-4 0-6 0-9 2-3-2-5-2-9-2z"/>',
+  shield:'<path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6zM8 12l3 3 5-6"/>',
+  play:'<path d="m8 4 12 8-12 8z"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  file:'<path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8m-8 5h6"/>',
+  download:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',
+  print:'<path d="M7 8V2h10v6M7 17H3V8h18v9h-4M7 14h10v8H7zM17 11h1"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/>',
+  check:'<path d="m5 12 4 4L20 5"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-11m-6 0h6v6"/>',
+  arrowin:'<path d="M17 4v13H4m0-8v8h8"/>',
+  arrowout:'<path d="M7 20V7h13m0 8V7h-8"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>'
 };
-
-// ================================================================
-// DOM HELPERS
-// ================================================================
-const $ = (sel) => document.querySelector(sel);
-const $$ = (sel) => document.querySelectorAll(sel);
-
-function show(el) {
-  if (typeof el === 'string') el = $(el);
-  el?.classList.remove('hidden');
+const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.file) + '</svg>';
+function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});}
+const state={view:'overview',items:[],report:null,capabilities:{},page:1,q:'',flagged:false,direction:'all',pendingDelete:null};
+const titles={overview:'Overview',cashflow:'Cash flow',transactions:'Transactions',anomalies:'Review queue',compare:'Compare statements',scenario:'Repayment scenario',library:'Statement library'};
+let reportSequence=0,tableSequence=0,searchTimer;
+function amount(value,compact=false,currency=state.report?.currency||'INR'){
+  if(value===null||value===undefined||!Number.isFinite(Number(value)))return 'Unavailable';
+  return new Intl.NumberFormat(currency==='INR'?'en-IN':'en-US',{style:'currency',currency,maximumFractionDigits:compact?1:0,...(compact?{notation:'compact'}:{})}).format(value);
 }
-function hide(el) {
-  if (typeof el === 'string') el = $(el);
-  el?.classList.add('hidden');
-}
-function setText(sel, text) {
-  const el = typeof sel === 'string' ? $(sel) : sel;
-  if (el) el.textContent = text;
-}
-function setHTML(sel, html) {
-  const el = typeof sel === 'string' ? $(sel) : sel;
-  if (el) el.innerHTML = html;
-}
-
-// ================================================================
-// MODAL SYSTEM
-// ================================================================
-function openModal(id) {
-  const modal = $(`#${id}`);
-  if (!modal) return;
-  modal.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  const closeBtn = modal.querySelector('.modal-close');
-  closeBtn?.focus();
-}
-
-function closeModal(id) {
-  const modal = $(`#${id}`);
-  if (!modal) return;
-  modal.classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-function initModals() {
-  $('#nav-features')?.addEventListener('click', () => openModal('features-modal'));
-  $('#nav-howitworks')?.addEventListener('click', () => openModal('howitworks-modal'));
-  $('#nav-about')?.addEventListener('click', () => openModal('about-modal'));
-
-  $$('[data-close]').forEach((btn) => {
-    btn.addEventListener('click', () => closeModal(btn.dataset.close));
-  });
-
-  $$('.modal-overlay').forEach((overlay) => {
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeModal(overlay.id);
-    });
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      $$('.modal-overlay.open').forEach((m) => closeModal(m.id));
+const pct=(value)=>value===null?'Unavailable':Number(value).toFixed(1)+'%';
+const month=(value)=>new Date(value+'-01T12:00:00').toLocaleDateString('en-US',{month:'short',year:'2-digit'});
+const dateLabel=(value)=>new Date(value+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function notify(message){$('#alert').textContent=message;$('#alert').classList.toggle('hidden',!message);}
+async function api(path,options={}){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+  try{
+    const response=await fetch(path,{...options,headers:{'X-CreditLens-Request':'1',...(options.body && !(options.body instanceof FormData)?{'Content-Type':'application/json'}:{}),...options.headers},signal:controller.signal});
+    const data=await response.json();
+    if(!response.ok){
+      const detail=typeof data.detail==='string'?data.detail:'Check the supplied fields and try again.';
+      const err=new Error(detail);err.issues=data.issues||[];throw err;
     }
-  });
+    return data;
+  }catch(err){if(err.name==='AbortError')throw new Error('The request timed out. Your existing statements are unchanged.');throw err;}
+  finally{clearTimeout(timeout);}
 }
-
-// ================================================================
-// NAVIGATION & SCROLLING
-// ================================================================
-function initNavigation() {
-  $$('.route-link').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const url = new URL(link.href, window.location.origin);
-      navigate(url.pathname);
-    });
-  });
-
-  window.addEventListener('popstate', () => {
-    navigate(window.location.pathname, false);
-  });
-
-  $('#btn-get-started')?.addEventListener('click', () => navigate('/tools'));
-
-  $('#btn-enter-system')?.addEventListener('click', () => cinematicToTools());
-
-  $('#btn-signin')?.addEventListener('click', () => {
-    alert('Sign In coming soon! Demo runs without authentication.');
-  });
-
-  // Initial routing
-  navigate(window.location.pathname, false);
+function emptyState(){
+  return '<section class="empty-hero"><div class="empty-copy"><span class="eyebrow">YOUR NEXT REVIEW STARTS HERE</span><h2>Less noise.<br>More understanding.</h2><p>Bring your transaction statement. Get a connected view of cash flow, unusual entries and the evidence behind each number.</p><button class="button primary" data-action="import">'+icon('upload')+'Import your first statement</button></div><div class="empty-visual" aria-hidden="true"><div class="illustration-card"><span class="illustration-label">A CONNECTED VIEW OF CASH FLOW</span><div class="illustration-line"></div><div class="illustration-chart"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="illustration-caption">Your records. An explainable review.</div></div></div></section><div class="feature-grid"><article class="feature-card">'+icon('chart')+'<h3>Follow the money</h3><p>See inflows, outflows and net cash flow, all calculated from one consistent ledger.</p></article><article class="feature-card">'+icon('flag')+'<h3>Know what to review</h3><p>Trace potential duplicates and unusually large amounts to their original CSV rows.</p></article><article class="feature-card">'+icon('compare')+'<h3>Put changes in context</h3><p>Compare statements, explore a repayment scenario and export a complete report.</p></article></div><div class="welcome-note"><p>No API key needed for core analysis. Start with a clearly labelled example if you prefer.</p><button class="text-button" data-action="sample">'+icon('play')+'Explore sample workspace</button></div>';
 }
-
-function navigate(path, push = true) {
-  if (push && window.location.pathname !== path) {
-    window.history.pushState({}, "", path);
-  }
-  
-  $$('.page-view').forEach(view => {
-    view.classList.remove('active');
-    view.classList.add('hidden');
-  });
-  
-  if (path === '/credit-analyzer') {
-    const view = $('#view-credit-analyzer');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-  } else if (path === '/financial-analyzer') {
-    const view = $('#view-financial-analyzer');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-  } else if (path === '/benchmark') {
-    const view = $('#view-benchmark');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-  } else if (path === '/fraud-detection') {
-    const view = $('#view-fraud-detection');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-  } else if (path === '/tools') {
-    const view = $('#view-tools');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-    // Reset card states so animation replays cleanly each visit
-    $$('.tool-page-card').forEach(c => c.classList.remove('ct-card-in'));
-    setTimeout(() => $$('.tool-page-card').forEach(c => c.classList.add('ct-card-in')), 80);
-  } else {
-    const view = $('#view-home');
-    view.classList.add('active');
-    view.classList.remove('hidden');
-  }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+function chart(months){
+  const rows=months.slice(-12),w=600,h=245,left=53,right=15,top=12,bottom=35;
+  const max=Math.max(1,...rows.flatMap(m=>[m.inflow,m.outflow])),unit=(w-left-right)/rows.length;
+  let svg='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Monthly recorded inflows and outflows. Exact values are available in the monthly table.">';
+  for(let i=0;i<5;i++){const y=top+(h-top-bottom)*i/4;svg+='<line class="gridline" x1="'+left+'" x2="'+(w-right)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(left-9)+'" y="'+(y+3)+'" text-anchor="end">'+esc(amount(max*(1-i/4),true))+'</text>';}
+  rows.forEach((m,i)=>{const x=left+i*unit+unit*.18,bw=unit*.27;[['inflow','bar-in'],['outflow','bar-out']].forEach(([key,cls],j)=>{const bh=m[key]/max*(h-top-bottom);svg+='<rect class="'+cls+'" x="'+(x+j*(bw+3))+'" y="'+(h-bottom-bh)+'" width="'+bw+'" height="'+bh+'" rx="2"><title>'+esc(month(m.month)+' '+key+': '+amount(m[key]))+'</title></rect>';});svg+='<text x="'+(left+i*unit+unit/2)+'" y="'+(h-10)+'" text-anchor="middle">'+esc(month(m.month))+'</text>';});
+  return svg+'</svg>';
 }
-
-// ================================================================
-// FILE UPLOAD (DRAG & DROP)
-// ================================================================
-function initUpload() {
-  // Zone 1: Credit Analyzer
-  bindUploadZone('#upload-zone', '#file-input', '#btn-remove-file', '#file-display', '#file-name-text', '#file-size-text', false);
-  
-  // Zone 2: Financial Analyzer
-  bindUploadZone('#fin-upload-zone', '#fin-file-input', '#fin-btn-remove-file', '#fin-file-display', '#fin-file-name-text', '#fin-file-size-text', true);
-
-  // Zone 3: Fraud Detection
-  bindUploadZone('#fd-upload-zone', '#fd-file-input', '#fd-btn-remove-file', '#fd-file-display', '#fd-file-name-text', '#fd-file-size-text', 'fd');
+function metric(label,value,note,ico,cls=''){return '<article class="metric"><div class="metric-label">'+esc(label)+icon(ico)+'</div><div class="metric-value '+cls+'">'+esc(value)+'</div><div class="metric-foot">'+esc(note)+'</div></article>';}
+function metrics(){
+  const r=state.report,m=r.metrics;
+  return '<div class="metrics">'+metric('Total inflow',amount(m.inflow,true),'Recorded money in','arrowin')+metric('Total outflow',amount(m.outflow,true),'Recorded money out','arrowout')+metric('Net cash flow',amount(m.net,true),'Inflow minus outflow','trend',m.net>=0?'positive':'negative')+metric('Observed months',r.quality.observed_months,r.quality.transaction_count.toLocaleString()+' transactions','clock')+'</div>';
 }
-
-function bindUploadZone(zoneSel, inputSel, removeSel, displaySel, nameSel, sizeSel, isFin) {
-  const zone = $(zoneSel);
-  const input = $(inputSel);
-
-  zone?.addEventListener('click', () => input?.click());
-  zone?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input?.click(); }
-  });
-
-  input?.addEventListener('change', (e) => {
-    if (e.target.files[0]) handleGenericFile(e.target.files[0], zoneSel, displaySel, nameSel, sizeSel, isFin);
-  });
-
-  zone?.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone?.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone?.addEventListener('drop', (e) => {
-    e.preventDefault(); zone.classList.remove('drag-over');
-    if (e.dataTransfer.files[0]) handleGenericFile(e.dataTransfer.files[0], zoneSel, displaySel, nameSel, sizeSel, isFin);
-  });
-
-  $(removeSel)?.addEventListener('click', () => {
-    if (isFin === 'fd') state.fdUploadedFile = null;
-    else if (isFin) state.finUploadedFile = null;
-    else state.uploadedFile = null;
-
-    $(zoneSel)?.classList.remove('has-file');
-    hide(displaySel);
-    if (input) input.value = '';
-  });
+function reviewCard(){
+  const r=state.report,score=r.review.score,circ=251.33,offset=score===null?circ:circ*(1-score/100);
+  return '<section class="panel review-panel"><div class="panel-header"><div><span class="eyebrow">THE EVIDENCE, WEIGHED</span><h2>Cash-flow review</h2></div>'+icon('shield')+'</div><div class="score-layout"><svg class="score-ring" viewBox="0 0 100 100" role="img" aria-label="Cash-flow indicator '+(score??'unavailable')+'"><circle cx="50" cy="50" r="40" fill="none" stroke="#dce9e0" stroke-width="7"/><circle cx="50" cy="50" r="40" fill="none" stroke="#5b8b6c" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+offset+'" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle">'+(score??'—')+'</text><text class="score-caption" x="50" y="64" text-anchor="middle">OUT OF 100</text></svg><div><div class="score-label">'+esc(r.review.label)+'</div><div class="score-description">An inspectable cash-flow indicator.<br>Every component is shown below.</div></div></div>'+r.review.components.map(c=>'<div class="component"><span>'+esc(c.name)+' · '+Math.round(c.weight*100)+'%</span><strong>'+(c.score===null?'Unavailable':esc(c.score)+'/100')+'</strong></div>').join('')+'<p class="panel-note">'+esc(r.review.note)+'</p><button class="text-button" data-action="method">View methodology</button></section>';
 }
-
-function handleGenericFile(file, zoneSel, displaySel, nameSel, sizeSel, isFin) {
-  const ext = file.name.split('.').pop().toLowerCase();
-  
-  if (isFin === true && ext !== 'csv') {
-    showError('Only CSV files are supported for Financial Analysis.', true);
-    return;
-  } else if (isFin === 'fd' && ext !== 'csv') {
-    showFdError('Only CSV files are supported for Fraud Detection.');
-    return;
-  } else if (!isFin && !['pdf', 'csv'].includes(ext)) {
-    showError('Only PDF and CSV files are supported.');
-    return;
-  }
-
-  if (isFin === 'fd') state.fdUploadedFile = file;
-  else if (isFin) state.finUploadedFile = file;
-  else state.uploadedFile = file;
-
-  $(zoneSel)?.classList.add('has-file');
-  show(displaySel);
-  setText(nameSel, file.name);
-  setText(sizeSel, formatBytes(file.size));
+function queue(limit=4){
+  const flags=state.report.flags.slice(0,limit);
+  if(!flags.length)return '<div class="empty-state">'+icon('check')+'No rule-based flags in this statement.<p class="small">This is not evidence that every transaction is valid.</p></div>';
+  return flags.map(f=>'<div class="queue-item"><div class="queue-symbol">'+icon('flag')+'</div><div class="queue-copy"><strong>'+esc(f.title)+'</strong><p>'+esc(f.detail)+'</p>'+(f.rows.length?'<p>Source CSV '+(f.rows.length===1?'row ':'rows ')+esc(f.rows.join(', '))+'</p>':'')+'</div><span class="queue-tag '+(f.severity==='review'?'review':'')+'">'+esc(f.severity==='attention'?'Attention':'Review')+'</span></div>').join('');
 }
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+function quality(){
+  const r=state.report,q=r.quality;
+  return '<section class="panel"><div class="panel-header"><div><h2>Know your coverage</h2><p>Data quality stays separate from the review score.</p></div>'+icon('file')+'</div><div class="quality-row"><span>Source file</span><strong>'+esc(r.filename)+'</strong></div><div class="quality-row"><span>Valid transactions</span><strong>'+q.transaction_count.toLocaleString()+'</strong></div><div class="quality-row"><span>Missing months</span><strong>'+q.missing_months.length+'</strong></div><div class="quality-row"><span>Declared currency</span><strong>'+esc(r.currency)+'</strong></div><ul class="warning-list">'+q.warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></section>';
 }
-
-// ================================================================
-// FORM VALIDATION & SUBMISSION
-// ================================================================
-function initForm() {
-  $('#analysis-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearError();
-    if (!validateForm()) return;
-    await runAnalysis();
-  });
-
-  $('#financial-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearError(true);
-    await runFinancialAnalysis();
-  });
-
-  $('#benchmark-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearError('bm');
-    await runBenchmarkAnalysis();
-  });
-
-  $('#btn-run-fraud')?.addEventListener('click', async () => {
-    showFdError('');
-    await runFraudDetection();
-  });
+function overview(){
+  const r=state.report;
+  return metrics()+'<div class="grid two-col"><section class="panel"><div class="panel-header"><div><h2>Cash flow, in perspective</h2><p>Monthly recorded movement'+(r.monthly.length>12?' · latest 12 observed months':'')+'</p></div><div class="chart-legend"><span><i class="legend-in"></i>Inflow</span><span><i class="legend-out"></i>Outflow</span></div></div>'+chart(r.monthly)+'<div class="action-row"><span class="small">Missing months are excluded, not filled with zero.</span><button class="text-button" data-view="cashflow">Explore cash flow</button></div></section>'+reviewCard()+'</div><div class="grid two-col space-top"><section class="panel"><div class="panel-header"><div><h2>Your review queue</h2><p>'+r.flagged_transactions+' transactions flagged for a closer look</p></div><button class="text-button" data-view="anomalies">View all '+r.flags.length+'</button></div>'+queue(3)+'</section>'+quality()+'</div><section class="panel space-top"><div class="panel-header"><div><h2>Optional AI commentary</h2><p>The calculations above work independently of AI.</p></div>'+icon('book')+'</div><p class="small">Generate a short explanation by sharing aggregate statistics with Gemini. No company name, raw file, descriptions or individual transactions are sent. Provider usage may apply.</p><div class="narrative-actions"><label class="check-label"><input type="checkbox" id="ai-consent">I agree to share aggregate statistics</label><button id="narrative-button" class="button secondary" '+(!state.capabilities.ai_available?'disabled':'')+'>'+(state.capabilities.ai_available?'Generate commentary':'AI not configured')+'</button></div><div id="narrative-output" class="narrative-text" role="status"></div></section>';
 }
-
-function validateForm() {
-  const company = $('#input-company')?.value.trim();
-  const loan = $('#input-loan')?.value;
-
-  if (!company) { showError('Please enter the company name.'); return false; }
-  if (!loan || isNaN(loan) || Number(loan) <= 0) {
-    showError('Please enter a valid loan amount.'); return false;
-  }
-  return true;
+function cashflow(){
+  const r=state.report,max=Math.max(1,...r.categories.map(c=>c.outflow));
+  return metrics()+'<div class="grid two-col"><section class="panel"><div class="panel-header"><div><h2>Monthly movement</h2><p>Inflows and outflows in '+esc(r.currency)+'</p></div></div>'+chart(r.monthly)+'<div class="table-wrap"><table><caption class="sr-only">Monthly cash flow values</caption><thead><tr><th>MONTH</th><th class="numeric">INFLOW</th><th class="numeric">OUTFLOW</th><th class="numeric">NET</th></tr></thead><tbody>'+r.monthly.map(m=>'<tr><td>'+esc(month(m.month))+'</td><td class="numeric">'+esc(amount(m.inflow))+'</td><td class="numeric">'+esc(amount(m.outflow))+'</td><td class="numeric '+(m.net>=0?'positive':'negative')+'">'+esc(amount(m.net))+'</td></tr>').join('')+'</tbody></table></div><h2 class="space-top">Recurring outflows</h2><p class="small">Similar monthly totals across at least three observed months. Potential commitments, not confirmed subscriptions.</p>'+((r.recurring||[]).slice(0,10).map(item=>'<div class="quality-row"><span>'+esc(item.description)+' · '+item.observed_months+' months</span><strong>'+esc(amount(item.monthly_average))+'/mo</strong></div>').join('')||'<p class="small">No recurring pattern meets the rule.</p>')+'</section><div><section class="panel"><div class="panel-header"><div><h2>Where the outflow went</h2><p>Categories supplied in the source statement</p></div></div>'+r.categories.slice(0,15).map(c=>'<div class="category-row"><div class="category-label"><span>'+esc(c.category)+'</span><strong>'+esc(amount(c.outflow))+'</strong></div><svg class="category-bar" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="5" rx="2" fill="#edf3ef"/><rect width="'+(c.outflow/max*100)+'" height="5" rx="2" fill="#78a48d"/></svg></div>').join('')+'</section><div class="space-top">'+quality()+'</div></div></div>';
 }
-
-function showError(msg, context = false) {
-  let sel = '#form-error';
-  if (context === true)  sel = '#fin-form-error';
-  if (context === 'bm')  sel = '#bm-form-error';
-  const el = $(sel);
-  if (!el) return;
-  el.textContent = '⚠  ' + msg;
-  show(el);
+function transactionView(){
+  return '<section class="panel"><div class="panel-header"><div><h2>The underlying transactions</h2><p>Normalized once · amounts retain their cash-flow direction</p></div><a class="text-button" href="/api/statements/'+encodeURIComponent(state.report.id)+'/export?format=csv" download>'+icon('download')+'Export CSV</a></div><div class="table-controls"><input id="transaction-search" type="search" maxlength="120" aria-label="Search transactions" placeholder="Search description, category or date" value="'+esc(state.q)+'"><label class="sr-only" for="direction-filter">Flow direction</label><select id="direction-filter"><option value="all">All directions</option><option value="inflow">Inflow only</option><option value="outflow">Outflow only</option></select><label class="check-label"><input type="checkbox" id="flagged-filter" '+(state.flagged?'checked':'')+'>Flagged only</label></div><div id="transaction-results" role="status"></div></section>';
 }
-function clearError(context = false) {
-  let sel = '#form-error';
-  if (context === true)  sel = '#fin-form-error';
-  if (context === 'bm')  sel = '#bm-form-error';
-  hide(sel);
+async function loadTransactions(){
+  const reportId=state.report?.id,seq=++tableSequence;if(!reportId||!$('#transaction-results'))return;
+  const params=new URLSearchParams({q:state.q,flagged:state.flagged,direction:state.direction,page:state.page,per_page:25});
+  try{
+    const result=await api('/api/statements/'+encodeURIComponent(reportId)+'/transactions?'+params);
+    if(seq!==tableSequence||!$('#transaction-results')||state.report?.id!==reportId)return;
+    $('#transaction-results').innerHTML='<div class="table-wrap"><table><thead><tr><th>DATE</th><th>DESCRIPTION / CATEGORY</th><th class="numeric">AMOUNT</th><th>CSV ROW</th><th>REVIEW</th></tr></thead><tbody>'+result.items.map(t=>'<tr><td>'+esc(dateLabel(t.date))+'</td><td><strong>'+esc(t.description)+'</strong><br><span class="small">'+esc(t.category)+'</span></td><td class="numeric '+(t.amount>0?'positive':'')+'">'+esc(amount(t.amount))+'</td><td>'+t.row+'</td><td>'+t.flags.map(f=>'<span class="tag">'+esc(f)+'</span>').join('')+'</td></tr>').join('')+'</tbody></table>'+(result.total?'':'<div class="empty-state">No transactions match these filters.</div>')+'</div><div class="pagination"><span>'+result.total.toLocaleString()+' transactions · Page '+state.page+' of '+Math.max(1,Math.ceil(result.total/25))+'</span><div><button class="button secondary" data-page="-1" '+(state.page===1?'disabled':'')+'>Previous</button><button class="button secondary" data-page="1" '+(state.page*25>=result.total?'disabled':'')+'>Next</button></div></div>';
+  }catch(err){notify(err.message);}
 }
-
-// ================================================================
-// ANALYSIS ORCHESTRATION
-// ================================================================
-async function runAnalysis() {
-  startLoading();
-
-  try {
-    let fileId = null;
-
-    if (state.uploadedFile) {
-      fileId = await uploadFile(state.uploadedFile);
-    }
-    setStep(1);
-    await delay(600);
-
-    setStep(2);
-    const profile = getProfileData();
-    const result = await analyzeCredit(fileId, profile);
-    await delay(500);
-
-    setStep(3);
-    await delay(500);
-
-    setStep(4);
-    await delay(400);
-
-    stopLoading();
-    renderResults(result, profile.company_name);
-
-  } catch (err) {
-    stopLoading();
-    show('#analysis-panel');
-    showError(err.message || 'Analysis failed. Please try again.');
-  }
+function comparisonView(){
+  const options=state.items.filter(i=>i.id!==state.report.id);
+  return '<section class="panel"><div class="panel-header"><div><h2>A fairer view of change</h2><p>Compare with another imported statement using averages per observed month.</p></div>'+icon('compare')+'</div>'+(options.length?'<form id="comparison-form"><label class="field">Baseline statement<select id="baseline-statement">'+options.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.company)+' · '+esc(i.currency)+'</option>').join('')+'</select></label><button class="button primary" type="submit">Compare statements</button></form><div id="comparison-result" class="space-top" role="status"></div>':'<div class="empty-state">'+icon('compare')+'Import a second statement to compare.<p class="small">Use the same currency. Original records are never combined.</p><button class="button primary" data-action="import">Import baseline statement</button></div>')+'</section><section class="panel space-top prose"><h2>What this comparison can tell you</h2><p>Compare recorded inflow, outflow and net cash flow across two statements. Different statement lengths are normalized by observed month count. Missing months and partial boundary months still limit comparability.</p><p>No unverified industry averages, accounting margins or company facts are inferred from transaction descriptions.</p></section>';
 }
-
-async function runFinancialAnalysis() {
-  startLoading('#fin-analysis-panel');
-
-  try {
-    if (!state.finUploadedFile) {
-      showError('Please upload a CSV file to analyze.', true);
-      stopLoading();
-      return;
-    }
-
-    let fileId = await uploadFile(state.finUploadedFile);
-    setStep(1);
-    await delay(600);
-
-    setStep(2);
-    const result = await callFinancialAnalyzeApi(fileId);
-    await delay(500);
-
-    setStep(3);
-    await delay(500);
-
-    setStep(4);
-    await delay(400);
-
-    stopLoading();
-    renderFinancialResults(result);
-
-  } catch (err) {
-    stopLoading();
-    show('#fin-analysis-panel');
-    showError(err.message || 'Analysis failed. Please try again.', true);
-  }
+function scenarioView(){
+  return '<div class="grid equal"><section class="panel"><div class="panel-header"><div><h2>Explore a repayment scenario</h2><p>A fixed-rate illustration alongside observed cash flow</p></div>'+icon('calculator')+'</div><form id="scenario-form"><label class="field">Principal · '+esc(state.report.currency)+'<input name="principal" type="number" min="1" max="1000000000000" step=".01" required value="500000"></label><div class="form-row"><label class="field">Annual interest rate · %<input name="annual_rate" type="number" min="0" max="100" step=".01" required value="10"></label><label class="field">Term · months<input name="months" type="number" min="1" max="600" step="1" required value="36"></label></div><button class="button primary" type="submit">Calculate scenario</button></form><p class="small space-top">This illustration does not determine loan eligibility or affordability. Existing debt and other commitments are not represented by a transaction statement.</p></section><section class="panel"><div class="panel-header"><div><h2>Scenario result</h2><p>Results never change the original statement review.</p></div></div><div id="scenario-result" role="status"><div class="empty-state">'+icon('calculator')+'Adjust the inputs, then calculate.</div></div></section></div>';
 }
-
-async function callFinancialAnalyzeApi(fileId) {
-  const res = await fetch(`${API_BASE}/api/analyze-financial`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ file_id: fileId }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Analysis failed. Please check backend is running.');
-  }
-
-  return res.json();
+function libraryView(){
+  return '<section class="panel"><div class="panel-header"><div><h2>Your statement library</h2><p>Up to 20 statements · records expire 24 hours after import</p></div><button class="button secondary" data-action="import">'+icon('plus')+'Import</button></div><div class="table-wrap"><table><thead><tr><th>STATEMENT</th><th>PERIOD</th><th class="numeric">NET CASH FLOW</th><th>ACTIONS</th></tr></thead><tbody>'+state.items.map(i=>'<tr><td><strong>'+esc(i.company)+'</strong><br><span class="small">'+esc(i.filename)+'</span>'+(i.sample?' <span class="badge">SAMPLE</span>':'')+'</td><td>'+esc(dateLabel(i.period.start))+'<br><span class="small">'+esc(dateLabel(i.period.end))+'</span></td><td class="numeric">'+esc(amount(i.metrics.net,false,i.currency))+'</td><td><div class="library-actions"><button class="text-button" data-open="'+esc(i.id)+'">Open</button><button class="text-button" data-delete="'+esc(i.id)+'">Delete</button></div></td></tr>').join('')+'</tbody></table>'+(state.items.length?'':'<div class="empty-state">No statements in this workspace yet.</div>')+'</div></section>';
 }
-
-function getProfileData() {
-  return {
-    company_name: $('#input-company')?.value.trim(),
-    loan_amount: Number($('#input-loan')?.value),
-  };
+function render(){
+  $('#breadcrumb').textContent=titles[state.view];$('#page-title').textContent=state.report||state.view==='library'?titles[state.view]:'A clearer financial picture.';
+  $('#page-description').textContent=state.report?'A connected review of '+state.report.company+'.':'From statement to insight, with the evidence in view.';
+  document.querySelectorAll('.nav-item[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===state.view);el.setAttribute('aria-current',el.dataset.view===state.view?'page':'false');});
+  $('#statement-bar').classList.toggle('hidden',!state.report);
+  $('#flag-count').textContent=state.report?.flags.length||0;
+  if(state.report){$('#active-statement').innerHTML=state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.company)+'</option>').join('');$('#active-statement').value=state.report.id;$('#statement-period').textContent=dateLabel(state.report.period.start)+' – '+dateLabel(state.report.period.end);$('#sample-badge').classList.toggle('hidden',!state.report.sample);}
+  const views={overview,cashflow,transactions:transactionView,anomalies:()=>'<section class="panel"><div class="panel-header"><div><h2>Follow the evidence</h2><p>'+state.report.flags.length+' rule-based observations · unusual does not mean fraudulent</p></div><button class="text-button" data-action="flagged">See flagged transactions</button></div>'+queue(100)+'<p class="small">Showing up to 100 observations. All flagged transactions remain searchable in Transactions and included in the JSON export.</p></section>',compare:comparisonView,scenario:scenarioView,library:libraryView};
+  $('#content').innerHTML=state.view==='library'?libraryView():state.report?views[state.view]():emptyState();
+  if(state.report&&state.view==='transactions'){$('#direction-filter').value=state.direction;loadTransactions();}
 }
-
-// ================================================================
-// API CALLS
-// ================================================================
-async function uploadFile(file) {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const res = await fetch(`${API_BASE}/api/upload`, {
-    method: 'POST',
-    body: formData,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'File upload failed.');
-  }
-
-  const data = await res.json();
-  return data.file_id;
+function navigate(view){if(!titles[view])return;state.view=view;notify('');render();}
+async function refreshItems(){state.items=(await api('/api/statements')).items;}
+async function openStatement(id,view=state.view){
+  const seq=++reportSequence;
+  try{const report=await api('/api/statements/'+encodeURIComponent(id));if(seq!==reportSequence)return;state.report=report;state.page=1;state.q='';state.flagged=false;state.direction='all';state.view=view;render();}
+  catch(err){notify(err.message);}
 }
-
-async function analyzeCredit(fileId, profile) {
-  const payload = { ...profile, file_id: fileId };
-
-  const res = await fetch(`${API_BASE}/api/analyze`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    let msg = err.detail;
-    if (Array.isArray(msg)) {
-      msg = msg.map(m => `${m.loc[m.loc.length-1]}: ${m.msg}`).join(', ');
-    }
-    throw new Error(msg || 'Analysis failed. Please check backend is running.');
-  }
-
-  return res.json();
+async function sample(){
+  const button=$('#sample-button');button.disabled=true;notify('');
+  try{const report=await api('/api/sample',{method:'POST'});await refreshItems();state.report=report;navigate('overview');}
+  catch(err){notify(err.message);}finally{button.disabled=false;}
 }
-
-// ================================================================
-// LOADING STATE
-// ================================================================
-const STEPS = ['lstep-1', 'lstep-2', 'lstep-3', 'lstep-4'];
-const STEP_PROGRESS = [25, 50, 75, 100];
-
-function startLoading(panelId = '#analysis-panel', overlayId = '#loading-overlay') {
-  hide(panelId);
-  show(overlayId);
-  STEPS.forEach((id) => {
-    const el = $(`#${id}`);
-    el?.classList.remove('active', 'done');
-    // Remove old check marks
-    el?.querySelectorAll('.step-check').forEach(c => c.remove());
-  });
-  setProgress(0);
-  setStep(0);
-}
-
-function setStep(index) {
-  STEPS.forEach((id, i) => {
-    const el = $(`#${id}`);
-    if (!el) return;
-    if (i < index) {
-      el.classList.remove('active');
-      el.classList.add('done');
-      if (!el.querySelector('.step-check')) {
-        const check = document.createElement('span');
-        check.className = 'step-check';
-        check.textContent = '✓';
-        el.appendChild(check);
-      }
-    } else if (i === index) {
-      el.classList.add('active');
-      el.classList.remove('done');
-    } else {
-      el.classList.remove('active', 'done');
-    }
-  });
-  setProgress(STEP_PROGRESS[index] || 0);
-}
-
-function setProgress(pct) {
-  const bar = $('#progress-bar');
-  if (bar) bar.style.width = pct + '%';
-}
-
-function stopLoading(overlayId = '#loading-overlay') {
-  setStep(4);
-  setTimeout(() => hide(overlayId), 300);
-}
-
-// ================================================================
-// RESULTS RENDERING — FULLY JSON-DRIVEN
-// ================================================================
-function renderResults(data, companyName) {
-  // ── Header ─────────────────────────────────────────────────
-  setText('#result-company-name', companyName || 'Company');
-  setText('#result-timestamp', 'Generated on ' + new Date().toLocaleString('en-IN', {
-    dateStyle: 'medium', timeStyle: 'short'
-  }));
-
-  // ── Extract from JSON structure ─────────────────────────────
-  const scores   = data.scores   || {};
-  const summary  = data.summary  || {};
-  const flags    = data.risk_flags || [];
-  const insights = data.insights || {};
-  const visual   = data.visual_data || {};
-  const explanation = data.explanation || '';
-  const orch     = data.orchestrator || {};
-
-  const creditScore = scores.credit_score ?? 0;
-  const trustScore  = scores.trust_score  ?? 0;
-  const riskLevel   = (scores.risk_level  || 'Moderate').toLowerCase();
-
-  // ── Summary Banner ──────────────────────────────────────────
-  setText('#summary-headline', summary.headline || 'Analysis Complete');
-  setText('#summary-decision', summary.decision || '');
-  const banner = $('#summary-banner');
-  if (banner) {
-    banner.style.borderLeftColor = riskLevel === 'low' ? 'var(--green)' :
-      riskLevel === 'high' ? 'var(--red)' : 'var(--primary)';
-  }
-
-  // ── Scores ──────────────────────────────────────────────────
-  setText('#credit-score-num', creditScore);
-  setText('#trust-score-num', trustScore);
-  animateRing('credit-ring', creditScore, getScoreColor(creditScore));
-  animateRing('trust-ring',  trustScore,  '#8B5CF6');
-
-  // ── Risk Badge ──────────────────────────────────────────────
-  const riskBadge = $('#risk-badge');
-  if (riskBadge) {
-    riskBadge.textContent = scores.risk_level || 'Moderate';
-    riskBadge.className = 'risk-badge ' + riskLevel;
-  }
-
-  // Risk icon color
-  const riskIcon = $('#risk-icon');
-  if (riskIcon) {
-    const colors = { low: 'var(--green)', moderate: 'var(--amber)', high: 'var(--red)' };
-    riskIcon.style.color = colors[riskLevel] || 'var(--text-m)';
-  }
-
-  // ── Insights Cards ─────────────────────────────────────────
-  if (insights.financial_health) {
-    setText('#insight-financial-score', insights.financial_health.score + '/100');
-    setText('#insight-financial-label', insights.financial_health.label || 'Financial Health');
-  }
-  if (insights.cashflow_stability) {
-    setText('#insight-cashflow-score', insights.cashflow_stability.score + '/100');
-    setText('#insight-cashflow-label', insights.cashflow_stability.label || 'Cash Flow');
-  }
-  if (insights.risk_profile) {
-    setText('#insight-risk-score', insights.risk_profile.score + '/100');
-    setText('#insight-risk-label', insights.risk_profile.label || 'Risk Profile');
-  }
-
-  // ── Risk Flags (severity-colored) ──────────────────────────
-  const flagsList = $('#risk-flags-list');
-  if (flagsList) {
-    flagsList.innerHTML = '';
-    if (flags.length === 0) {
-      flagsList.innerHTML =
-        '<li class="risk-flag-item low-flag"><span class="flag-dot"></span>No major risk flags detected.</li>';
-    } else {
-      flags.forEach((flag, i) => {
-        const text     = typeof flag === 'string' ? flag : flag.text;
-        const severity = typeof flag === 'string' ? classifySeverity(flag) : (flag.severity || 'medium');
-        const li = document.createElement('li');
-        li.className = `risk-flag-item ${severity}-flag`;
-        li.style.animationDelay = `${i * 0.07}s`;
-        li.innerHTML = `<span class="flag-dot"></span>${escapeHtml(text)}`;
-        flagsList.appendChild(li);
-      });
-    }
-  }
-
-  // ── Explanation ─────────────────────────────────────────────
-  setHTML('#explanation-text', explanation || 'No explanation available.');
-
-  // ── LLM Financial Insights ──────────────────────────────────
-  if (data.llm_analysis) {
-    const llm = data.llm_analysis;
-    setText('#llm-summary-text', llm.summary || '—');
-    setText('#llm-trend', llm.trend || '—');
-    setText('#llm-confidence', llm.confidence || '—');
-    
-    const keyList = $('#llm-key-insights');
-    if (keyList) {
-      keyList.innerHTML = '';
-      (llm.key_insights || []).forEach(ki => {
-        const li = document.createElement('li');
-        li.textContent = ki;
-        keyList.appendChild(li);
-      });
-    }
-
-    const riskList = $('#llm-risk-flags');
-    if (riskList) {
-      riskList.innerHTML = '';
-      (llm.risk_flags || []).forEach(rf => {
-        const li = document.createElement('li');
-        li.textContent = rf;
-        riskList.appendChild(li);
-      });
-    }
-
-    show('#llm-insights-card');
-  } else {
-    hide('#llm-insights-card');
-  }
-
-  // ── Cash Flow Chart ─────────────────────────────────────────
-  const chartData = visual.cashflow_trend || data.chart_data;
-  if (chartData) {
-    renderChart(chartData);
-    show('#chart-card');
-  } else {
-    hide('#chart-card');
-  }
-
-  // ── Orchestrator Notes ──────────────────────────────────────
-  const orchGrid = $('#orchestrator-grid');
-  if (orchGrid && Object.keys(orch).length > 0) {
-    orchGrid.innerHTML = '';
-    const items = [
-      { label: 'Agents Used', value: Array.isArray(orch.agents_used) ? orch.agents_used.length + ' agents' : '—' },
-      { label: 'Processing Time', value: orch.processing_time || '—' },
-      { label: 'Data Sources', value: Array.isArray(orch.data_sources) ? orch.data_sources.join(', ') : '—' },
-      { label: 'Confidence', value: capitalize(orch.confidence || '—') },
-    ];
-    items.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'orchestrator-item';
-      div.innerHTML = `
-        <div class="orchestrator-item-label">${item.label}</div>
-        <div class="orchestrator-item-value">${item.value}</div>
-      `;
-      orchGrid.appendChild(div);
-    });
-    show('#orchestrator-card');
-  } else {
-    hide('#orchestrator-card');
-  }
-
-  // ── Show results ────────────────────────────────────────────
-  show('#results-section');
-  const resSec = document.getElementById('results-section');
-  if (resSec) {
-    window.scrollTo({ top: resSec.offsetTop - 80, behavior: 'smooth' });
-  }
-
-  setTimeout(triggerReveal, 100);
-
-  // Bind action buttons (onclick to avoid duplicates)
-  const newBtn = $('#btn-new-analysis');
-  if (newBtn) newBtn.onclick = () => { hide('#results-section'); clearError(); removeOldUploadState(); };
-  const dlBtn = $('#btn-download-report');
-  if (dlBtn) dlBtn.onclick = () => downloadReport(data, companyName);
-}
-
-function renderFinancialResults(data) {
-  setText('#fin-result-timestamp', 'Generated on ' + new Date().toLocaleString('en-IN', {
-    dateStyle: 'medium', timeStyle: 'short'
-  }));
-
-  if (data.llm_analysis) {
-    const llm = data.llm_analysis;
-    setText('#fin-llm-summary-text', llm.summary || '—');
-    setText('#fin-llm-trend', llm.trend || '—');
-    setText('#fin-llm-confidence', llm.confidence || '—');
-    
-    const keyList = $('#fin-llm-key-insights');
-    if (keyList) {
-      keyList.innerHTML = '';
-      (llm.key_insights || []).forEach(ki => {
-        const li = document.createElement('li');
-        li.textContent = ki;
-        keyList.appendChild(li);
-      });
-    }
-
-    const riskList = $('#fin-llm-risk-flags');
-    if (riskList) {
-      riskList.innerHTML = '';
-      (llm.risk_flags || []).forEach(rf => {
-        const li = document.createElement('li');
-        li.textContent = rf;
-        riskList.appendChild(li);
-      });
-    }
-  }
-
-  show('#fin-results-section');
-  const finSec = document.getElementById('fin-results-section');
-  if (finSec) {
-    window.scrollTo({ top: finSec.offsetTop - 80, behavior: 'smooth' });
-  }
-  setTimeout(triggerReveal, 100);
-
-  const newBtnFin = $('#btn-new-analysis-fin');
-  if (newBtnFin) newBtnFin.onclick = () => { 
-    hide('#fin-results-section'); 
-    show('#fin-analysis-panel');
-    clearError(true); 
-  };
-}
-
-function removeOldUploadState() {
-  state.uploadedFile = null;
-  const zone = $('#upload-zone');
-  zone?.classList.remove('has-file');
-  hide('#file-display');
-  const input = $('#file-input');
-  if (input) input.value = '';
-}
-
-// ================================================================
-// HELPERS
-// ================================================================
-function animateRing(id, score, color) {
-  const ring = $(`#${id}`);
-  if (!ring) return;
-  const CIRC = 282.74;
-  ring.style.stroke = color;
-  ring.style.strokeDasharray = CIRC;
-  ring.style.strokeDashoffset = CIRC;
-  setTimeout(() => {
-    const offset = CIRC - (CIRC * score) / 100;
-    ring.style.strokeDashoffset = offset;
-  }, 200);
-}
-
-function getScoreColor(score) {
-  if (score >= 75) return '#10B981';
-  if (score >= 55) return '#6366F1';
-  if (score >= 35) return '#F59E0B';
-  return '#EF4444';
-}
-
-function classifySeverity(flag) {
-  const f = flag.toLowerCase();
-  if (f.includes('critical') || f.includes('fraud') || f.includes('severe') || f.includes('cannot')) return 'high';
-  if (f.includes('no major') || f.includes('no significant') || f.includes('acceptable')) return 'low';
-  return 'medium';
-}
-
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function capitalize(s) {
-  if (!s || s === '—') return s;
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function renderChart(chartData) {
-  const canvas = $('#cashflow-chart');
-  if (!canvas) return;
-
-  if (state.chart) { state.chart.destroy(); state.chart = null; }
-
-  const ctx = canvas.getContext('2d');
-  state.chart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: chartData.labels || [],
-      datasets: [
-        {
-          label: 'Inflows',
-          data: chartData.inflow || [],
-          backgroundColor: 'rgba(99, 102, 241, 0.15)',
-          borderColor: '#6366F1',
-          borderWidth: 1.5,
-          borderRadius: 6,
-          borderSkipped: false,
-        },
-        {
-          label: 'Outflows',
-          data: (chartData.outflow || []).map((v) => -Math.abs(v)),
-          backgroundColor: 'rgba(239, 68, 68, 0.10)',
-          borderColor: '#EF4444',
-          borderWidth: 1.5,
-          borderRadius: 6,
-          borderSkipped: false,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          labels: {
-            font: { family: 'Inter', size: 12 },
-            color: '#6B7280',
-            boxWidth: 12,
-            borderRadius: 4,
-            usePointStyle: true,
-            pointStyle: 'rect',
-          },
-        },
-        tooltip: {
-          backgroundColor: 'white',
-          borderColor: '#E2E8F0',
-          borderWidth: 1,
-          titleColor: '#111827',
-          bodyColor: '#6B7280',
-          titleFont: { family: 'Inter', weight: '600' },
-          bodyFont: { family: 'Inter' },
-          padding: 12,
-          callbacks: {
-            label: (ctx) => {
-              const val = Math.abs(ctx.raw);
-              return ` ${ctx.dataset.label}: ₹${val.toLocaleString('en-IN')}`;
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: { family: 'Inter', size: 11 }, color: '#9CA3AF' },
-        },
-        y: {
-          grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
-          ticks: {
-            font: { family: 'Inter', size: 11 },
-            color: '#9CA3AF',
-            callback: (v) => '₹' + Math.abs(v / 1000).toFixed(0) + 'K',
-          },
-        },
-      },
-    },
-  });
-}
-
-// ================================================================
-// SCROLL REVEAL
-// ================================================================
-function triggerReveal() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-
-  $$('.reveal').forEach((el) => observer.observe(el));
-}
-
-// ================================================================
-// RESET
-// ================================================================
-function resetApp() {
-  hide('#results-section');
-  hide('#fin-results-section');
-  
-  state.uploadedFile = null;
-  state.finUploadedFile = null;
-  
-  $('#upload-zone')?.classList.remove('has-file');
-  hide('#file-display');
-  $('#fin-upload-zone')?.classList.remove('has-file');
-  hide('#fin-file-display');
-  
-  $('#analysis-form')?.reset();
-  $('#financial-form')?.reset();
-  clearError();
-  clearError(true);
-  
-  if (state.chart) { state.chart.destroy(); state.chart = null; }
-  $$('.reveal').forEach((el) => el.classList.remove('visible'));
-}
-
-// ================================================================
-// DOWNLOAD REPORT
-// ================================================================
-function downloadReport(data, company) {
-  const now = new Date().toLocaleString('en-IN');
-  const scores = data.scores || {};
-  const flags = (data.risk_flags || []).map((f) => {
-    const text = typeof f === 'string' ? f : f.text;
-    return `  • ${text}`;
-  }).join('\n');
-
-  const content = `
-CREDITLENS — CREDIT ANALYSIS REPORT
-=====================================
-Generated: ${now}
-Company  : ${company}
-
-SCORES
-------
-Credit Score : ${scores.credit_score ?? '—'} / 100
-Trust Score  : ${scores.trust_score ?? '—'} / 100
-Risk Level   : ${scores.risk_level ?? '—'}
-
-RISK FLAGS
-----------
-${flags || '  No major risk flags detected.'}
-
-ANALYSIS REPORT
----------------
-${(data.explanation || '').replace(/<[^>]*>/g, '')}
-
-=====================================
-Generated by CreditLens · AI-Powered Credit Intelligence
-`.trim();
-
-  const blob = new Blob([content], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `CreditLens_Report_${company.replace(/\s+/g, '_')}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ================================================================
-// UTILITIES
-// ================================================================
-function delay(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-// ================================================================
-// BENCHMARK PAGE
-// ================================================================
-const BM_STEPS = ['blstep-1', 'blstep-2', 'blstep-3', 'blstep-4'];
-const BM_PROGRESS = [25, 50, 75, 100];
-
-function bmStartLoading() {
-  hide('#bm-results-section');
-  hide('#bm-panel');
-  show('#bm-loading-overlay');
-  BM_STEPS.forEach(id => {
-    const el = $(`#${id}`);
-    el?.classList.remove('active', 'done');
-    el?.querySelectorAll('.step-check').forEach(c => c.remove());
-  });
-  bmSetStep(0);
-}
-
-function bmSetStep(index) {
-  BM_STEPS.forEach((id, i) => {
-    const el = $(`#${id}`);
-    if (!el) return;
-    if (i < index) {
-      el.classList.remove('active');
-      el.classList.add('done');
-      if (!el.querySelector('.step-check')) {
-        const check = document.createElement('span');
-        check.className = 'step-check';
-        check.textContent = '✓';
-        el.appendChild(check);
-      }
-    } else if (i === index) {
-      el.classList.add('active');
-      el.classList.remove('done');
-    } else {
-      el.classList.remove('active', 'done');
-    }
-  });
-  const bar = $('#bm-progress-bar');
-  if (bar) bar.style.width = (BM_PROGRESS[index] || 0) + '%';
-}
-
-function bmStopLoading() {
-  bmSetStep(4);
-  setTimeout(() => hide('#bm-loading-overlay'), 300);
-}
-
-async function runBenchmarkAnalysis() {
-  const company = $('#bm-input-company')?.value.trim();
-  if (!company) {
-    showError('Please enter a company name to run a benchmark.', 'bm');
-    return;
-  }
-
-  bmStartLoading();
-
-  try {
-    bmSetStep(1);
-    await delay(500);
-
-    bmSetStep(2);
-    const result = await callBenchmarkApi(company);
-    await delay(500);
-
-    bmSetStep(3);
-    await delay(400);
-
-    bmSetStep(4);
-    await delay(300);
-
-    bmStopLoading();
-    renderBenchmarkResults(result, company);
-
-  } catch (err) {
-    bmStopLoading();
-    show('#bm-panel');
-    showError(err.message || 'Benchmark failed. Please check the company name and try again.', 'bm');
-  }
-}
-
-async function callBenchmarkApi(company) {
-  const payload = { company_name: company };
-
-  const res = await fetch(`${API_BASE}/api/benchmark`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Benchmark API failed. Please try again.');
-  }
-
-  return res.json();
-}
-
-function renderBenchmarkResults(data, companyInput) {
-  const bm = data.benchmark || {};
-  const metrics  = bm.metrics  || {};
-  const summary  = bm.summary  || {};
-
-  const companyName = bm.company_name || companyInput;
-
-  // Header
-  setText('#bm-result-company-name', companyName);
-  setText('#bm-result-timestamp', 'Generated on ' + new Date().toLocaleString('en-IN', {
-    dateStyle: 'medium', timeStyle: 'short'
-  }));
-
-  // Meta row
-  setText('#bm-industry-name', bm.industry || '—');
-  setText('#bm-data-source', bm.data_source || '—');
-  setText('#bm-total-metrics', (summary.total_metrics || 0) + ' metrics');
-
-  // Summary banner
-  const overall = summary.overall || 'average';
-  const bannerText = {
-    above_average: '🟢 Strong Performance — Above Industry Average',
-    below_average: '🔴 Underperforming — Below Industry Average',
-    average:       '🟡 In Line With Industry Average',
-  }[overall] || 'Benchmark Complete';
-
-  const decisionText = {
-    above_average: `${companyName} outperforms the industry on more metrics than it trails, indicating a competitive financial position.`,
-    below_average: `${companyName} lags behind industry peers on key financial metrics. Closer scrutiny is advised before extending credit.`,
-    average:       `${companyName} is broadly in line with industry peers. Specific metric deviations are highlighted below.`,
-  }[overall] || '';
-
-  setText('#bm-summary-headline', bannerText);
-  setText('#bm-summary-decision', decisionText);
-
-  const banner = $('#bm-summary-banner');
-  if (banner) {
-    banner.style.borderLeftColor =
-      overall === 'above_average' ? 'var(--green)' :
-      overall === 'below_average' ? 'var(--red)' : 'var(--amber)';
-  }
-
-  // Score blocks
-  setText('#bm-count-better',  summary.better_count  ?? 0);
-  setText('#bm-count-neutral', summary.neutral_count ?? 0);
-  setText('#bm-count-worse',   summary.worse_count   ?? 0);
-
-  // Metric cards
-  const grid = $('#bm-metrics-grid');
-  if (grid) {
-    grid.innerHTML = '';
-    const metricEntries = Object.entries(metrics);
-
-    if (metricEntries.length === 0) {
-      grid.innerHTML = '<p style="color:var(--text-b);font-size:14px;padding:12px 0">No comparable metrics found for this company.</p>';
-    } else {
-      metricEntries.forEach(([key, m], idx) => {
-        const status    = m.status || 'neutral';
-        const statusLbl = status === 'better' ? '▲ Better' : status === 'worse' ? '▼ Worse' : '≈ On Par';
-
-        // Calculate bar widths (normalise to 0-100% scale)
-        const cRaw  = parseFloat(m.company_raw)  || 0;
-        const iRaw  = parseFloat(m.industry_raw) || 0;
-        const maxV  = Math.max(Math.abs(cRaw), Math.abs(iRaw), 0.001);
-        const cPct  = Math.min(100, Math.round(Math.abs(cRaw) / maxV * 100));
-        const iPct  = Math.min(100, Math.round(Math.abs(iRaw) / maxV * 100));
-
-        const barColor = status === 'better' ? 'var(--green)' : status === 'worse' ? 'var(--red)' : 'var(--amber)';
-
-        const card = document.createElement('div');
-        card.className = `bm-metric-card status-${status}`;
-        card.style.animationDelay = `${idx * 0.07}s`;
-        card.innerHTML = `
-          <div class="bm-metric-info">
-            <div class="bm-metric-name">${escapeHtml(m.label || key)}</div>
-            <div class="bm-metric-desc">${escapeHtml(m.description || '')}</div>
-            <div class="bm-bar-row">
-              <div class="bm-bar-label-row"><span>Company</span><span>Industry Avg</span></div>
-              <div class="bm-bar-track">
-                <div class="bm-bar-fill" style="width:${cPct}%; background:${barColor};"></div>
-              </div>
-              <div class="bm-bar-track" style="margin-top:4px">
-                <div class="bm-bar-fill" style="width:${iPct}%; background:var(--border-neutral); filter:contrast(1.4);"></div>
-              </div>
-            </div>
-          </div>
-          <div class="bm-value-col">
-            <div class="bm-value-col-label">Company</div>
-            <div class="bm-value-num bm-company-val">${escapeHtml(m.company || '—')}</div>
-          </div>
-          <div class="bm-value-col">
-            <div class="bm-value-col-label">Industry Avg</div>
-            <div class="bm-value-num bm-industry-val">${escapeHtml(m.industry_avg || '—')}</div>
-          </div>
-          <div>
-            <span class="bm-status-badge ${status}">${statusLbl}</span>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-  }
-
-  show('#bm-results-section');
-  const bmSec = document.getElementById('bm-results-section');
-  if (bmSec) {
-    window.scrollTo({ top: bmSec.offsetTop - 80, behavior: 'smooth' });
-  }
-  setTimeout(triggerReveal, 100);
-
-  const newBtn = $('#btn-new-benchmark');
-  if (newBtn) newBtn.onclick = () => {
-    hide('#bm-results-section');
-    show('#bm-panel');
-    clearError('bm');
-    $('#bm-input-company').value = '';
-  };
-}
-
-// ================================================================
-// FRAUD DETECTION PAGE
-// ================================================================
-const FD_STEPS = ['fdstep-1', 'fdstep-2', 'fdstep-3', 'fdstep-4'];
-
-function showFdError(msg) {
-  const el = $('#fd-form-error');
-  if (!el) return;
-  if (!msg) { hide(el); return; }
-  el.textContent = '⚠  ' + msg;
-  show(el);
-}
-
-function fdStartLoading() {
-  hide('#fd-results-section');
-  hide('#fd-panel');
-  hide('#fd-form-error');
-  show('#fd-loading-overlay');
-  FD_STEPS.forEach(id => {
-    const el = $(`#${id}`);
-    el?.classList.remove('active', 'done');
-    el?.querySelectorAll('.step-check').forEach(c => c.remove());
-  });
-  fdSetStep(0);
-}
-
-function fdSetStep(index) {
-  FD_STEPS.forEach((id, i) => {
-    const el = $(`#${id}`);
-    if (!el) return;
-    if (i < index) {
-      el.classList.remove('active');
-      el.classList.add('done');
-      if (!el.querySelector('.step-check')) {
-        const check = document.createElement('span');
-        check.className = 'step-check';
-        check.textContent = '✓';
-        el.appendChild(check);
-      }
-    } else if (i === index) {
-      el.classList.add('active');
-      el.classList.remove('done');
-    } else {
-      el.classList.remove('active', 'done');
-    }
-  });
-  const bar = $('#fd-progress-bar');
-  if (bar) bar.style.width = ([25, 50, 75, 100][index] || 0) + '%';
-}
-
-function fdStopLoading() {
-  fdSetStep(4);
-  setTimeout(() => hide('#fd-loading-overlay'), 300);
-}
-
-async function runFraudDetection() {
-  if (!state.fdUploadedFile) {
-    showFdError('Please upload a transaction CSV file first.');
-    return;
-  }
-
-  fdStartLoading();
-
-  try {
-    fdSetStep(1);
-    const fileId = await uploadFile(state.fdUploadedFile);
-    await delay(400);
-
-    fdSetStep(2);
-    await delay(500);
-
-    fdSetStep(3);
-    const result = await callFraudDetectApi(fileId);
-    await delay(400);
-
-    fdSetStep(4);
-    await delay(300);
-
-    fdStopLoading();
-    renderFraudResults(result);
-
-  } catch (err) {
-    fdStopLoading();
-    show('#fd-panel');
-    showFdError(err.message || 'Detection failed. Please check your CSV and try again.');
-  }
-}
-
-async function callFraudDetectApi(fileId) {
-  const res = await fetch(`${API_BASE}/api/fraud-detect`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ file_id: fileId }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Fraud detection API failed.');
-  }
-  return res.json();
-}
-
-function renderFraudResults(data) {
-  const fd = data.fraud_detection || {};
-  const anomalies    = fd.anomalies       || [];
-  const riskScore    = fd.risk_score      ?? 0;
-  const riskLevel    = (fd.risk_level     || 'Low').toLowerCase();
-  const methodSummary= fd.method_summary  || {};
-  const stats        = fd.stats           || {};
-  const total        = fd.total_transactions ?? 0;
-  const anomalyCount = fd.anomaly_count   ?? 0;
-
-  // Timestamp
-  setText('#fd-result-timestamp', 'Generated on ' + new Date().toLocaleString('en-IN', {
-    dateStyle: 'medium', timeStyle: 'short'
-  }));
-
-  // Risk badge
-  const badge = $('#fd-risk-level-badge');
-  if (badge) {
-    badge.textContent = fd.risk_level || 'Low';
-    badge.className = 'fd-risk-level-badge ' + riskLevel;
-  }
-
-  // Gauge animation
-  const CIRC = 408.41;   // 2π × 65
-  const gaugeFill = $('#fd-gauge-fill');
-  if (gaugeFill) {
-    gaugeFill.style.strokeDashoffset = CIRC;
-    const gaugeColor =
-      riskScore >= 70 ? '#EF4444' :
-      riskScore >= 45 ? '#F97316' :
-      riskScore >= 20 ? '#F59E0B' : '#10B981';
-    gaugeFill.style.stroke = gaugeColor;
-    setTimeout(() => {
-      gaugeFill.style.strokeDashoffset = CIRC - (CIRC * riskScore) / 100;
-    }, 200);
-  }
-  setText('#fd-risk-score-num', riskScore);
-
-  // Stats strip
-  setText('#fd-stat-total',     total.toLocaleString('en-IN'));
-  setText('#fd-stat-anomalies', anomalyCount.toLocaleString('en-IN'));
-  setText('#fd-stat-mean',      '₹' + (stats.mean_amount   ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }));
-  setText('#fd-stat-volume',    '₹' + (stats.total_volume  ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }));
-
-  // Method pills
-  const pillsContainer = $('#fd-method-pills');
-  if (pillsContainer) {
-    pillsContainer.innerHTML = '';
-    const entries = Object.entries(methodSummary);
-    if (entries.length === 0) {
-      const pill = document.createElement('span');
-      pill.className = 'fd-method-pill fd-method-pill--none';
-      pill.innerHTML = `No anomalies detected <span class="fd-method-pill-count">0</span>`;
-      pillsContainer.appendChild(pill);
-    } else {
-      entries.forEach(([method, count]) => {
-        const pill = document.createElement('span');
-        pill.className = 'fd-method-pill';
-        pill.innerHTML = `${escapeHtml(method)} <span class="fd-method-pill-count">${count}</span>`;
-        pillsContainer.appendChild(pill);
-      });
-    }
-  }
-
-  // Anomaly list
-  const listContainer = $('#fd-anomaly-list');
-  if (listContainer) {
-    listContainer.innerHTML = '';
-    if (anomalies.length === 0) {
-      listContainer.innerHTML = `
-        <div class="fd-anomaly-empty">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-          </svg>
-          <div class="fd-anomaly-empty-msg">No suspicious transactions detected</div>
-          <div class="fd-anomaly-empty-sub">Your transaction data appears clean based on all 7 detection methods.</div>
-        </div>`;
-    } else {
-      anomalies.forEach((a, i) => {
-        const sev = a.severity || 'low';
-        const amtStr = a.amount != null
-          ? '₹' + Math.abs(a.amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })
-          : '—';
-        const rowLabel = a.row != null ? `Row ${a.row}` : 'Pattern';
-
-        const div = document.createElement('div');
-        div.className = `fd-anomaly-row severity-${sev}`;
-        div.style.animationDelay = `${Math.min(i * 0.05, 0.6)}s`;
-        div.innerHTML = `
-          <div class="fd-anomaly-row-num">${escapeHtml(rowLabel)}</div>
-          <div class="fd-anomaly-main">
-            <div class="fd-anomaly-method">${escapeHtml(a.method || 'Unknown')}</div>
-            <div class="fd-anomaly-desc">${escapeHtml(a.description || '—')}</div>
-            ${a.detail ? `<div class="fd-anomaly-detail">${escapeHtml(a.detail)}</div>` : ''}
-          </div>
-          <div class="fd-anomaly-date">${escapeHtml(a.date || '—')}</div>
-          <div class="fd-anomaly-amount">${amtStr}</div>
-        `;
-        listContainer.appendChild(div);
-      });
-    }
-  }
-
-  show('#fd-results-section');
-  const fdSec = document.getElementById('fd-results-section');
-  if (fdSec) {
-    window.scrollTo({ top: fdSec.offsetTop - 80, behavior: 'smooth' });
-  }
-  setTimeout(triggerReveal, 100);
-
-  const newBtn = $('#btn-new-fraud-detection');
-  if (newBtn) newBtn.onclick = () => {
-    hide('#fd-results-section');
-    show('#fd-panel');
-    showFdError('');
-    state.fdUploadedFile = null;
-    $('#fd-upload-zone')?.classList.remove('has-file');
-    hide('#fd-file-display');
-    const inp = $('#fd-file-input');
-    if (inp) inp.value = '';
-  };
-}
-
-function initFraudDetection() {
-  // setup handled in initForm / initUpload
-}
-
-function initBenchmark() {
-  // Nothing extra needed — form listener is in initForm()
-}
-
-// ================================================================
-// CINEMATIC TRANSITION  (Home → /tools)
-// ================================================================
-
-/**
- * 6-step cinematic sequence:
- * STEP 1  0–100ms   : freeze UI, charge button
- * STEP 2  100–400ms : overlay dims + subtle blur
- * STEP 3  400–900ms : energy build (glow + light sweep)
- * STEP 4  900–1300ms: hero collapses (scale + fade)
- * STEP 5  1300–1480ms: near-black screen
- * STEP 6  1480ms+   : tools page fades in with staggered cards
- */
-function cinematicToTools() {
-  // Guard: prevent double-trigger
-  if (document.body.classList.contains('ct-transitioning')) return;
-
-  const overlay  = $('#ct-overlay');
-  const sweep    = $('#ct-sweep');
-  const blackout = $('#ct-blackout');
-  const homeView = $('#view-home');
-  const btn      = $('#btn-enter-system');
-
-  // ── STEP 1: Freeze (0ms) ──────────────────────────────────────
-  document.body.classList.add('ct-transitioning');
-  overlay.classList.add('ct-active');
-  btn?.classList.add('ct-charged');
-
-  // ── STEP 2: Dark overlay + blur (100ms) ──────────────────────
-  setTimeout(() => {
-    overlay.style.background    = 'rgba(10, 12, 22, 0.38)';
-    overlay.style.backdropFilter = 'blur(1.5px)';
-    overlay.style.webkitBackdropFilter = 'blur(1.5px)';
-  }, 100);
-
-  // ── STEP 3: Energy build — glow + sweep (400ms) ───────────────
-  setTimeout(() => {
-    homeView.classList.add('ct-energy');
-    sweep.classList.add('ct-sweeping');
-  }, 400);
-
-  // ── STEP 4: Hero collapse (900ms) ────────────────────────────
-  setTimeout(() => {
-    homeView.classList.add('ct-collapsing');
-    overlay.style.background = 'rgba(10, 12, 22, 0.70)';
-    overlay.style.backdropFilter = 'blur(4px)';
-    overlay.style.webkitBackdropFilter = 'blur(4px)';
-  }, 900);
-
-  // ── STEP 5: Blackout (1300ms) ────────────────────────────────
-  setTimeout(() => {
-    blackout.classList.add('ct-black');
-  }, 1280);
-
-  // ── STEP 6: Reveal tools page (1480ms) ───────────────────────
-  setTimeout(() => {
-    // Reset home page state
-    homeView.classList.remove('ct-energy', 'ct-collapsing');
-    btn?.classList.remove('ct-charged');
-    overlay.style.background = 'rgba(10, 12, 22, 0)';
-    overlay.style.backdropFilter = 'blur(0px)';
-    overlay.style.webkitBackdropFilter = 'blur(0px)';
-    overlay.classList.remove('ct-active');
-    sweep.classList.remove('ct-sweeping');
-
-    // Navigate to tools
-    window.history.pushState({}, '', '/tools');
-    $$('.page-view').forEach(v => { v.classList.remove('active'); v.classList.add('hidden'); });
-    const toolsView = $('#view-tools');
-    toolsView.classList.remove('hidden');
-    toolsView.classList.add('active');
-    toolsView.classList.add('ct-reveal');
-    window.scrollTo({ top: 0 });
-
-    // Fade out blackout
-    blackout.classList.remove('ct-black');
-
-    // Stagger cards in
-    setTimeout(() => {
-      $$('.tool-page-card').forEach(card => card.classList.add('ct-card-in'));
-    }, 120);
-
-    // Cleanup
-    setTimeout(() => {
-      document.body.classList.remove('ct-transitioning');
-      toolsView.classList.remove('ct-reveal');
-    }, 800);
-
-  }, 1480);
-}
-
-function initCinematic() {
-  // Tools page: re-trigger card entry when navigated to normally (not via cinematic)
-  const toolsView = $('#view-tools');
-  if (!toolsView) return;
-
-  // When navigating to /tools via nav link (not cinematic),
-  // also trigger the card stagger so it never looks broken.
-  const origNavigate = window._navigate || navigate;
-  // Override navigate to add card entry for /tools
-  window._ctOrigNavigate = navigate;
-}
-
-// ================================================================
-// INIT
-// ================================================================
-document.addEventListener('DOMContentLoaded', () => {
-  initModals();
-  initNavigation();
-  initUpload();
-  initForm();
-  initBenchmark();
-  initFraudDetection();
-  initCinematic();
-  triggerReveal();
-
-  // Ensure cards animate when /tools is loaded directly or via nav
-  function maybeAnimateToolCards() {
-    if (window.location.pathname === '/tools') {
-      setTimeout(() => {
-        $$('.tool-page-card').forEach(c => c.classList.add('ct-card-in'));
-      }, 80);
-    }
-  }
-  maybeAnimateToolCards();
-  window.addEventListener('popstate', maybeAnimateToolCards);
+function openImport(){$('#import-error').classList.add('hidden');$('#import-dialog').showModal();}
+document.addEventListener('click',async event=>{
+  const close=event.target.closest('[data-close]');if(close){$('#'+close.dataset.close).close();return;}
+  const nav=event.target.closest('[data-view]');if(nav){navigate(nav.dataset.view);return;}
+  const open=event.target.closest('[data-open]');if(open){await openStatement(open.dataset.open,'overview');return;}
+  const del=event.target.closest('[data-delete]');if(del){state.pendingDelete=del.dataset.delete;$('#delete-dialog').showModal();return;}
+  const pager=event.target.closest('[data-page]');if(pager){state.page+=Number(pager.dataset.page);loadTransactions();return;}
+  const action=event.target.closest('[data-action]')?.dataset.action;
+  if(action==='import')openImport();if(action==='sample')sample();if(action==='method')$('#method-dialog').showModal();
+  if(action==='flagged'){state.flagged=true;navigate('transactions');}
 });
+$('#sample-button').addEventListener('click',sample);
+$('#import-button').addEventListener('click',openImport);
+$('#methodology-button').addEventListener('click',()=>$('#method-dialog').showModal());
+$('#active-statement').addEventListener('change',event=>openStatement(event.target.value));
+$('#export-button').addEventListener('click',()=>{if(state.report)window.location.assign('/api/statements/'+encodeURIComponent(state.report.id)+'/export');});
+$('#print-button').addEventListener('click',()=>window.print());
+$('#statement-file').addEventListener('change',event=>{$('#file-label').textContent=event.target.files[0]?.name||'Choose or drop a CSV file';});
+const zone=$('#dropzone');zone.addEventListener('dragover',event=>{event.preventDefault();zone.classList.add('dragover');});zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',event=>{event.preventDefault();zone.classList.remove('dragover');const files=event.dataTransfer.files;if(files.length){$('#statement-file').files=files;$('#file-label').textContent=files[0].name;}});
+$('#import-form').addEventListener('submit',async event=>{
+  event.preventDefault();const button=$('#submit-import'),error=$('#import-error');button.disabled=true;button.textContent='Validating statement…';error.classList.add('hidden');
+  try{
+    const form=new FormData(event.target),file=form.get('file');
+    if(file.size>5*1024*1024)throw new Error('Maximum upload size is 5 MB.');
+    const report=await api('/api/upload',{method:'POST',body:form});await refreshItems();state.report=report;state.page=1;state.q='';state.flagged=false;state.direction='all';$('#import-dialog').close();event.target.reset();$('#file-label').textContent='Choose or drop a CSV file';navigate('overview');
+  }catch(err){error.innerHTML=esc(err.message)+(err.issues?.length?'<ul>'+err.issues.map(i=>'<li>Row '+i.row+': '+esc(i.message)+'</li>').join('')+'</ul>':'');error.classList.remove('hidden');}
+  finally{button.disabled=false;button.textContent='Import & review';}
+});
+$('#confirm-delete').addEventListener('click',async()=>{
+  const button=$('#confirm-delete');button.disabled=true;
+  try{await api('/api/statements/'+encodeURIComponent(state.pendingDelete),{method:'DELETE'});if(state.report?.id===state.pendingDelete)state.report=null;await refreshItems();$('#delete-dialog').close();navigate('library');}
+  catch(err){$('#delete-dialog').close();notify(err.message);}finally{button.disabled=false;state.pendingDelete=null;}
+});
+document.addEventListener('input',event=>{
+  if(event.target.id==='transaction-search'){state.q=event.target.value;state.page=1;clearTimeout(searchTimer);searchTimer=setTimeout(loadTransactions,220);}
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='direction-filter'){state.direction=event.target.value;state.page=1;loadTransactions();}
+  if(event.target.id==='flagged-filter'){state.flagged=event.target.checked;state.page=1;loadTransactions();}
+});
+document.addEventListener('submit',async event=>{
+  if(event.target.id==='comparison-form'){
+    event.preventDefault();const output=$('#comparison-result');output.textContent='Comparing…';
+    try{const c=await api('/api/compare?'+new URLSearchParams({current:state.report.id,baseline:$('#baseline-statement').value}));if(!output.isConnected)return;output.innerHTML='<p class="small">'+esc(c.basis)+'</p><div class="table-wrap"><table><thead><tr><th>MONTHLY AVERAGE</th><th class="numeric">CURRENT</th><th class="numeric">BASELINE</th><th class="numeric">CHANGE</th></tr></thead><tbody>'+c.rows.map(row=>'<tr><td>'+esc(row.metric)+'</td><td class="numeric">'+esc(amount(row.current))+'</td><td class="numeric">'+esc(amount(row.baseline))+'</td><td class="numeric">'+esc(pct(row.change_pct))+'</td></tr>').join('')+'</tbody></table></div><p class="small space-top">'+esc(c.note)+'</p>';}
+    catch(err){output.textContent=err.message;}
+  }
+  if(event.target.id==='scenario-form'){
+    event.preventDefault();const output=$('#scenario-result'),values=Object.fromEntries([...new FormData(event.target)].map(([k,v])=>[k,Number(v)]));
+    try{const r=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/scenario',{method:'POST',body:JSON.stringify(values)});if(!output.isConnected)return;output.innerHTML=metric('Monthly payment',amount(r.monthly_payment),'Level payment · excludes fees','calculator')+metric('Observed monthly net',amount(r.observed_monthly_surplus),'Average per observed month','chart')+metric('Net after illustrated payment',amount(r.remaining_after_payment),'Not a disposable-income estimate','trend',r.remaining_after_payment<0?'negative':'positive')+'<p class="small">Total illustrated interest: '+esc(amount(r.total_interest))+'</p><p class="small">'+esc(r.note)+'</p>';}
+    catch(err){output.textContent=err.message;}
+  }
+});
+document.addEventListener('click',async event=>{
+  if(!event.target.closest('#narrative-button'))return;
+  if(!$('#ai-consent').checked){$('#narrative-output').textContent='Please confirm sharing aggregate statistics first.';return;}
+  const button=$('#narrative-button'),output=$('#narrative-output');button.disabled=true;output.textContent='Generating optional commentary…';
+  try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
+  catch(err){output.textContent=err.message;}finally{button.disabled=false;}
+});
+async function boot(){
+  icons();render();
+  try{state.capabilities=await api('/api/capabilities');await refreshItems();if(state.items.length)await openStatement(state.items[0].id);else render();}
+  catch(err){notify('Could not reach the workspace server. '+err.message);}
+}
+boot();

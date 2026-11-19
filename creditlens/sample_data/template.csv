@@ -1,0 +1,3 @@
+date,description,amount,type,category
+2026-01-05,Customer receipt,50000,credit,Sales
+2026-01-12,Office rent,12000,debit,Operations
