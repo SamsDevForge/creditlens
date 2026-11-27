@@ -4,7 +4,9 @@ A local-first workspace for reviewing business transaction statements. Import on
 
 ![CreditLens sample workspace](docs/screenshots/overview.jpg)
 
-## What works
+[Run locally](#run-locally) · [CSV format and example](#import-format) · [Analysis methodology](#methodology) · [Verification report](docs/VERIFICATION.md)
+
+## Explore the workspace
 
 - **One statement, consistent calculations:** signed amounts, typed credit/debit amounts, or separate debit/credit columns; decimal totals and explicit date order.
 - **Cash-flow overview:** inflow, outflow, net movement, monthly table/chart, supplied categories and recurring outflows.
@@ -20,14 +22,20 @@ A local-first workspace for reviewing business transaction statements. Import on
 
 Python 3.12 or newer is required. No Node installation or frontend build is needed to run the app.
 
-```sh
+**Windows PowerShell**
+
+```powershell
 python -m venv .venv
-# Windows:
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn creditlens.backend.main:app --host 127.0.0.1 --port 8000
-# macOS/Linux:
-# .venv/bin/python -m pip install -r requirements.txt
-# .venv/bin/python -m uvicorn creditlens.backend.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn creditlens.backend.main:app --host 127.0.0.1 --port 8000
+```
+
+**macOS and Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn creditlens.backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open **http://127.0.0.1:8000**. Keep this terminal running. Use **Try sample** for clearly labelled generated demonstration data, or import a CSV. A root `start.bat` is included for Windows after environment setup.
