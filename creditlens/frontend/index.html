@@ -11,7 +11,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to workspace</a>
-  <aside class="sidebar">
+  <aside class="sidebar" id="workspace-sidebar">
     <a class="brand" href="/" aria-label="CreditLens overview"><span class="brand-mark">c<span></span></span>CreditLens<span class="brand-dot">.</span></a>
     <div class="workspace-label">YOUR WORKSPACE</div>
     <nav aria-label="Workspace">
@@ -29,6 +29,11 @@
   </aside>
   <div class="app-shell">
     <header class="topbar">
+      <button type="button" id="sidebar-toggle" aria-controls="workspace-sidebar" aria-expanded="true" aria-label="Collapse sidebar">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/><path class="chevron" d="m16 9-3 3 3 3"/>
+        </svg>
+      </button>
       <span class="topbar-title">Statement workspace <span class="slash">/</span> <span id="breadcrumb">Overview</span></span>
       <div class="topbar-actions"><span class="local-label"><span></span>Local-first analysis</span><button class="avatar" aria-label="Current workspace">CL</button></div>
     </header>

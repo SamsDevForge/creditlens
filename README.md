@@ -2,6 +2,8 @@
 
 A local-first workspace for reviewing business transaction statements. Import one CSV, explore cash flow, trace unusual entries, compare statements and export the evidence behind the review.
 
+[Try the public demo](https://creditlens-india.vercel.app/) with **Try sample**. Use synthetic data only. Demo storage is temporary and uploads are limited to 4 MB.
+
 ![CreditLens sample workspace](docs/screenshots/overview.jpg)
 
 [Run locally](#run-locally) · [CSV format and example](#import-format) · [Analysis methodology](#methodology) · [Verification report](docs/VERIFICATION.md)

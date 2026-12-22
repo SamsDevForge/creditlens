@@ -196,4 +196,28 @@ async function boot(){
   try{state.capabilities=await api('/api/capabilities');await refreshItems();if(state.items.length)await openStatement(state.items[0].id);else render();}
   catch(err){notify('Could not reach the workspace server. '+err.message);}
 }
+function setupSidebar(){
+  const toggle = $('#sidebar-toggle');
+  const sidebar = $('#workspace-sidebar');
+  const compact = matchMedia('(max-width: 950px)');
+  const key = () => compact.matches ? 'creditlens.sidebar.mobile' : 'creditlens.sidebar.desktop';
+  function setExpanded(expanded){
+    sidebar.hidden = !expanded;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.title = expanded ? 'Collapse sidebar' : 'Expand sidebar';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+  function restore(){
+    let saved;
+    try { saved = localStorage.getItem(key()); } catch { /* Storage is optional. */ }
+    setExpanded(saved == null ? !compact.matches : saved === 'open');
+  }
+  toggle.addEventListener('click', () => {
+    setExpanded(sidebar.hidden);
+    try { localStorage.setItem(key(), sidebar.hidden ? 'closed' : 'open'); } catch { /* Session only. */ }
+  });
+  compact.addEventListener('change', restore);
+  restore();
+}
+setupSidebar();
 boot();
