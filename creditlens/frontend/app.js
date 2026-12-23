@@ -196,14 +196,20 @@ document.addEventListener('submit',async event=>{
 document.addEventListener('click',async event=>{
   if(!event.target.closest('#narrative-button'))return;
   if(!$('#ai-consent').checked){$('#narrative-output').textContent='Please confirm sharing aggregate statistics first.';return;}
-  const access=demoHeaders();if(!access)return;
+  const access=await demoHeaders();
+  if(!access){$('#narrative-output').textContent='Commentary canceled. Select Generate commentary to try again.';return;}
   const button=$('#narrative-button'),output=$('#narrative-output');button.disabled=true;output.textContent='Generating optional commentary…';
   try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',headers:access,body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
   catch(err){output.textContent=err.message;}finally{button.disabled=false;}
 });
 async function boot(){
   icons();render();
-  try{state.capabilities=await api('/api/capabilities');await refreshItems();if(state.items.length)await openStatement(state.items[0].id);else render();}
+  try{
+    state.capabilities=await api('/api/capabilities');
+    await refreshItems();
+    if(state.view==='market')return;
+    if(state.items.length)await openStatement(state.items[0].id);else render();
+  }
   catch(err){notify('Could not reach the workspace server. '+err.message);}
 }
 function setupSidebar(){
@@ -234,9 +240,21 @@ if(location.hash==='#stocks')state.view='market';
 setupSidebar();
 boot();
 
-function demoHeaders(){
-  if(!state.capabilities.demo_locked)return {};
-  if(!demoCode)demoCode=(window.prompt('Enter your private CreditLens demo code')||'').trim();
+const accessDialog=$('#access-dialog');
+$('#access-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  demoCode=$('#access-code').value.trim();
+  accessDialog.close();
+});
+async function demoHeaders(){
+  if(state.capabilities.demo_locked===false)return {};
+  if(!demoCode){
+    await new Promise(resolve=>{
+      accessDialog.addEventListener('close',resolve,{once:true});
+      accessDialog.showModal();
+    });
+    $('#access-form').reset();
+  }
   return demoCode?{'X-Demo-Code':demoCode}:null;
 }
 function marketView(){
@@ -268,7 +286,8 @@ document.addEventListener('submit',async event=>{
   const form=event.target,output=$('#stock-result'),button=form.querySelector('button');
   const symbol=form.querySelector('input').value.trim().toUpperCase();
   if(!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol)){output.textContent='Enter a valid ticker symbol.';return;}
-  const headers=demoHeaders();if(!headers)return;
+  const headers=await demoHeaders();
+  if(!headers){output.textContent='Lookup canceled. Select Analyze stock to enter your demo code.';return;}
   button.disabled=true;output.textContent='Requesting prices from Twelve Data…';
   try{
     const data=await api('/api/market?symbol='+encodeURIComponent(symbol),{method:'POST',headers});
