@@ -17,3 +17,7 @@ main{max-width:1600px;margin:auto;padding:38px 42px 20px;min-height:calc(100vh -
 #sidebar-toggle[aria-expanded="false"] .chevron{transform:translateX(30px) scaleX(-1)}
 .topbar-title{margin-right:auto}
 @media(max-width:480px){.topbar-title{font-size:0}.topbar-title .slash{display:none}#breadcrumb{font-size:.8rem}}
+
+#stock-search{display:flex;gap:12px;flex-wrap:wrap}
+#stock-search input{border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-transform:uppercase;min-width:0;flex:1 1 12rem}
+#stock-result .metric-value{font-size:clamp(1rem,1.7vw,1.55rem);overflow-wrap:anywhere}

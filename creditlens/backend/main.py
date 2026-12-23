@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .engine import StatementError, analyze, compare_reports, parse_statement, repayment
 from .store import Store
+from .market import market, check_access
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 SAMPLES = Path(__file__).resolve().parent.parent / "sample_data"
@@ -41,6 +42,7 @@ class AIRequest(BaseModel):
 
 def create_app(data_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="CreditLens", version="2.0.0")
+    app.include_router(market)
     store = Store(data_dir or Path(os.getenv("CREDITLENS_DATA_DIR", ".data")))
     app.state.store = store
     hosts = ["localhost", "127.0.0.1", "testserver"] + [h.strip() for h in os.getenv("CREDITLENS_ALLOWED_HOSTS", "").split(",") if h.strip()]
@@ -85,6 +87,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @app.get("/api/capabilities")
     def capabilities():
         return {"ai_available": bool(os.getenv("GEMINI_API_KEY")), "retention_hours": 24,
+                "demo_locked": bool(os.getenv("CREDITLENS_DEMO_CODE")),
                 "max_upload_mb": 5, "max_rows": 20000, "currencies": sorted(CURRENCIES)}
 
     @app.get("/api/statements")
@@ -182,6 +185,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.post("/api/statements/{statement_id}/narrative")
     async def narrative(request: Request, statement_id: str, values: AIRequest):
+        check_access(request)
         data = owned(request, statement_id)
         if not values.consent:
             raise HTTPException(422, "Confirm sharing aggregate statistics with Gemini.")

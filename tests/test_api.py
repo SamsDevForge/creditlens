@@ -143,3 +143,11 @@ def test_ai_provider_failure_does_not_leak_provider_response(client, monkeypatch
     monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kwargs: real_client(transport=transport, **kwargs))
     response = client.post(f"/api/statements/{key}/narrative", json={"consent": True})
     assert response.status_code == 502 and "provider-sensitive" not in response.text
+
+def test_demo_gate(client, monkeypatch):
+    monkeypatch.setenv("CREDITLENS_DEMO_CODE", "test-code")
+    assert client.post("/api/market?symbol=AAPL").status_code == 403
+    assert client.post("/api/statements/test/narrative", json={"consent": True}).status_code == 403
+    assert client.post("/api/market?symbol=AAPL,MSFT").status_code == 422
+    monkeypatch.delenv("TWELVE_DATA_API_KEY", raising=False)
+    assert client.post("/api/market?symbol=AAPL", headers={"X-Demo-Code": "test-code"}).status_code == 503

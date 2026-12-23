@@ -26,7 +26,7 @@ const paths = {
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.file) + '</svg>';
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});}
 const state={view:'overview',items:[],report:null,capabilities:{},page:1,q:'',flagged:false,direction:'all',pendingDelete:null};
-const titles={overview:'Overview',cashflow:'Cash flow',transactions:'Transactions',anomalies:'Review queue',compare:'Compare statements',scenario:'Repayment scenario',library:'Statement library'};
+const titles={market:'Stock analyzer',overview:'Overview',cashflow:'Cash flow',transactions:'Transactions',anomalies:'Review queue',compare:'Compare statements',scenario:'Repayment scenario',library:'Statement library'};
 let reportSequence=0,tableSequence=0,searchTimer;
 function amount(value,compact=false,currency=state.report?.currency||'INR'){
   if(value===null||value===undefined||!Number.isFinite(Number(value)))return 'Unavailable';
@@ -41,6 +41,7 @@ async function api(path,options={}){
   try{
     const response=await fetch(path,{...options,headers:{'X-CreditLens-Request':'1',...(options.body && !(options.body instanceof FormData)?{'Content-Type':'application/json'}:{}),...options.headers},signal:controller.signal});
     const data=await response.json();
+    if(response.status===403 && options.headers?.['X-Demo-Code'])demoCode='';
     if(!response.ok){
       const detail=typeof data.detail==='string'?data.detail:'Check the supplied fields and try again.';
       const err=new Error(detail);err.issues=data.issues||[];throw err;
@@ -112,7 +113,15 @@ function render(){
   $('#breadcrumb').textContent=titles[state.view];$('#page-title').textContent=state.report||state.view==='library'?titles[state.view]:'A clearer financial picture.';
   $('#page-description').textContent=state.report?'A connected review of '+state.report.company+'.':'From statement to insight, with the evidence in view.';
   document.querySelectorAll('.nav-item[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===state.view);el.setAttribute('aria-current',el.dataset.view===state.view?'page':'false');});
-  $('#statement-bar').classList.toggle('hidden',!state.report);
+  const marketOpen = state.view==='market';
+  $('.header-actions').classList.toggle('hidden',marketOpen);
+  $('#statement-bar').classList.toggle('hidden',!state.report || marketOpen);
+  if(marketOpen){
+    $('#page-title').textContent=titles.market;
+    $('#page-description').textContent='Explore the latest minute-by-minute prices from Twelve Data.';
+    $('#content').innerHTML=marketView();
+    return;
+  }
   $('#flag-count').textContent=state.report?.flags.length||0;
   if(state.report){$('#active-statement').innerHTML=state.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.company)+'</option>').join('');$('#active-statement').value=state.report.id;$('#statement-period').textContent=dateLabel(state.report.period.start)+' – '+dateLabel(state.report.period.end);$('#sample-badge').classList.toggle('hidden',!state.report.sample);}
   const views={overview,cashflow,transactions:transactionView,anomalies:()=>'<section class="panel"><div class="panel-header"><div><h2>Follow the evidence</h2><p>'+state.report.flags.length+' rule-based observations · unusual does not mean fraudulent</p></div><button class="text-button" data-action="flagged">See flagged transactions</button></div>'+queue(100)+'<p class="small">Showing up to 100 observations. All flagged transactions remain searchable in Transactions and included in the JSON export.</p></section>',compare:comparisonView,scenario:scenarioView,library:libraryView};
@@ -187,8 +196,9 @@ document.addEventListener('submit',async event=>{
 document.addEventListener('click',async event=>{
   if(!event.target.closest('#narrative-button'))return;
   if(!$('#ai-consent').checked){$('#narrative-output').textContent='Please confirm sharing aggregate statistics first.';return;}
+  const access=demoHeaders();if(!access)return;
   const button=$('#narrative-button'),output=$('#narrative-output');button.disabled=true;output.textContent='Generating optional commentary…';
-  try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
+  try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',headers:access,body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
   catch(err){output.textContent=err.message;}finally{button.disabled=false;}
 });
 async function boot(){
@@ -219,5 +229,50 @@ function setupSidebar(){
   compact.addEventListener('change', restore);
   restore();
 }
+let demoCode='';
+if(location.hash==='#stocks')state.view='market';
 setupSidebar();
 boot();
+
+function demoHeaders(){
+  if(!state.capabilities.demo_locked)return {};
+  if(!demoCode)demoCode=(window.prompt('Enter your private CreditLens demo code')||'').trim();
+  return demoCode?{'X-Demo-Code':demoCode}:null;
+}
+function marketView(){
+  return '<section class="panel"><div class="panel-header"><div><h2>Look up a stock</h2><p>Private feed · Enter a US ticker such as AAPL, MSFT or NVDA.</p></div></div>'+
+    '<form id="stock-search"><input aria-label="Ticker symbol" required maxlength="15" value="AAPL" autocomplete="off"><button class="button primary">Analyze stock</button></form>'+
+    '<p class="small space-top">Each lookup requests the latest 60 one-minute bars. Refresh manually for a new snapshot. Closed markets show the last available session.</p></section>'+
+    '<div id="stock-result" class="space-top" role="status"></div>';
+}
+function drawStock(data){
+  const points=data.points,values=points.map(p=>p.price);
+  const low=Math.min(...values),high=Math.max(...values),last=values.at(-1);
+  const change=(last/values[0]-1)*100;
+  const format=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:data.currency,maximumFractionDigits:4}).format(n);
+  const coords=values.map((v,i)=>[10+780*i/Math.max(1,values.length-1),high===low?110:205-190*(v-low)/(high-low)]);
+  const tone=change<0?'var(--danger)':'var(--green)';
+  const chart='<svg viewBox="0 0 800 220" width="100%" role="img" aria-label="One-minute closing prices">'+
+    '<path d="M10 15H790 M10 110H790 M10 205H790" stroke="var(--line)"/>'+
+    '<polyline fill="none" stroke="'+tone+'" stroke-width="3" stroke-linejoin="round" points="'+coords.join(' ')+'"/>'+
+    coords.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i===coords.length-1?5:3)+'" fill="'+tone+'"><title>'+esc(points[i].time+' UTC · '+format(values[i]))+'</title></circle>').join('')+'</svg>';
+  return '<div class="metrics">'+metric('Latest close',format(last),data.currency,'trend')+
+    metric('Window change',(change>0?'+':'')+change.toFixed(2)+'%',values.length+' one-minute bars','chart',change<0?'negative':'positive')+
+    metric('Lowest close',format(low),'Selected window','list')+metric('Highest close',format(high),'Selected window','grid')+
+    '</div><section class="panel space-top"><h2>'+esc(data.symbol+' · '+data.exchange)+'</h2><p class="small">Twelve Data · '+esc(points[0].time+' – '+points.at(-1).time)+' UTC</p>'+chart+
+    '<p class="small">One-minute closes in trading order. Gaps between sessions are compressed. Coverage and delays depend on the exchange and subscription.</p></section>';
+}
+document.addEventListener('submit',async event=>{
+  if(event.target.id!=='stock-search')return;
+  event.preventDefault();
+  const form=event.target,output=$('#stock-result'),button=form.querySelector('button');
+  const symbol=form.querySelector('input').value.trim().toUpperCase();
+  if(!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol)){output.textContent='Enter a valid ticker symbol.';return;}
+  const headers=demoHeaders();if(!headers)return;
+  button.disabled=true;output.textContent='Requesting prices from Twelve Data…';
+  try{
+    const data=await api('/api/market?symbol='+encodeURIComponent(symbol),{method:'POST',headers});
+    output.innerHTML=drawStock(data);
+  }catch(err){output.textContent=err.message;}
+  finally{button.disabled=false;}
+});
