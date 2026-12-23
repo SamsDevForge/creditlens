@@ -258,9 +258,9 @@ async function demoHeaders(){
   return demoCode?{'X-Demo-Code':demoCode}:null;
 }
 function marketView(){
-  return '<section class="panel"><div class="panel-header"><div><h2>Look up a stock</h2><p>Private feed · Enter a US ticker such as AAPL, MSFT or NVDA.</p></div></div>'+
+  return '<section class="panel"><div class="panel-header"><div><h2>Look up a stock</h2><p>Enter a US ticker such as AAPL, MSFT or NVDA.</p></div></div>'+
     '<form id="stock-search"><input aria-label="Ticker symbol" required maxlength="15" value="AAPL" autocomplete="off"><button class="button primary">Analyze stock</button></form>'+
-    '<p class="small space-top">Each lookup requests the latest 60 one-minute bars. Refresh manually for a new snapshot. Closed markets show the last available session.</p></section>'+
+    '<p class="small space-top">See the latest 60 one-minute bars. Quotes are cached for up to one minute. Closed markets show the last available session.</p></section>'+
     '<div id="stock-result" class="space-top" role="status"></div>';
 }
 function drawStock(data){
@@ -286,11 +286,9 @@ document.addEventListener('submit',async event=>{
   const form=event.target,output=$('#stock-result'),button=form.querySelector('button');
   const symbol=form.querySelector('input').value.trim().toUpperCase();
   if(!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol)){output.textContent='Enter a valid ticker symbol.';return;}
-  const headers=await demoHeaders();
-  if(!headers){output.textContent='Lookup canceled. Select Analyze stock to enter your demo code.';return;}
   button.disabled=true;output.textContent='Requesting prices from Twelve Data…';
   try{
-    const data=await api('/api/market?symbol='+encodeURIComponent(symbol),{method:'POST',headers});
+    const data=await api('/api/market?symbol='+encodeURIComponent(symbol),{method:'POST'});
     output.innerHTML=drawStock(data);
   }catch(err){output.textContent=err.message;}
   finally{button.disabled=false;}

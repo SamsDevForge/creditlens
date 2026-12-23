@@ -1,4 +1,6 @@
-"""Private, on-demand Twelve Data snapshots. Never forward provider error bodies."""
+"""On-demand Twelve Data snapshots. Never forward provider error bodies."""
+from collections import deque
+from time import monotonic
 import math
 import os
 import secrets
@@ -21,10 +23,23 @@ def check_access(request: Request):
 
 @market.post("/api/market")
 async def snapshot(request: Request, symbol: str = Query(pattern=r"^[A-Z][A-Z0-9.-]{0,14}$")):
-    check_access(request)
     key = os.getenv("TWELVE_DATA_API_KEY")
     if not key:
         raise HTTPException(503, "Twelve Data is not configured.")
+    # Best-effort, per-instance budget. Check before the first await.
+    state = request.app.state
+    if not hasattr(state, "quote_times"):
+        state.quote_times = deque()
+        state.quotes = {}
+    now = monotonic()
+    while state.quote_times and now - state.quote_times[0] >= 60:
+        state.quote_times.popleft()
+    state.quotes = {s: item for s, item in state.quotes.items() if now - item[0] < 60}
+    if symbol in state.quotes:
+        return state.quotes[symbol][1]
+    if len(state.quote_times) >= 8:
+        raise HTTPException(429, "Quote limit reached. Try again in one minute.")
+    state.quote_times.append(now)
     try:
         async with httpx.AsyncClient(timeout=12) as client:
             response = await client.get("https://api.twelvedata.com/time_series",
@@ -44,7 +59,9 @@ async def snapshot(request: Request, symbol: str = Query(pattern=r"^[A-Z][A-Z0-9
         points = [{"time": p["datetime"], "price": float(p["close"])} for p in payload["values"]]
         if not points or any(not math.isfinite(p["price"]) or p["price"] <= 0 for p in points):
             raise ValueError
-        return {"symbol": meta["symbol"], "exchange": meta["exchange"], "currency": meta["currency"],
-                "points": sorted(points, key=lambda p: p["time"])}
+        result = {"symbol": meta["symbol"], "exchange": meta["exchange"], "currency": meta["currency"],
+                  "points": sorted(points, key=lambda p: p["time"])}
+        state.quotes[symbol] = (now, result)
+        return result
     except (httpx.HTTPError, KeyError, TypeError, ValueError, AttributeError):
         raise HTTPException(502, "No usable data returned by Twelve Data. Try again later.") from None

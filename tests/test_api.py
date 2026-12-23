@@ -146,8 +146,29 @@ def test_ai_provider_failure_does_not_leak_provider_response(client, monkeypatch
 
 def test_demo_gate(client, monkeypatch):
     monkeypatch.setenv("CREDITLENS_DEMO_CODE", "test-code")
-    assert client.post("/api/market?symbol=AAPL").status_code == 403
     assert client.post("/api/statements/test/narrative", json={"consent": True}).status_code == 403
     assert client.post("/api/market?symbol=AAPL,MSFT").status_code == 422
     monkeypatch.delenv("TWELVE_DATA_API_KEY", raising=False)
-    assert client.post("/api/market?symbol=AAPL", headers={"X-Demo-Code": "test-code"}).status_code == 503
+    assert client.post("/api/market?symbol=AAPL").status_code == 503
+
+
+def test_direct_quotes(client, monkeypatch):
+    import httpx
+    monkeypatch.setenv("CREDITLENS_DEMO_CODE", "test-code")
+    monkeypatch.setenv("TWELVE_DATA_API_KEY", "test-key-not-real")
+    calls = []
+
+    async def quote(self, url, *, params, headers):
+        calls.append(params["symbol"])
+        return httpx.Response(200, request=httpx.Request("GET", url), json={
+            "meta": {"symbol": params["symbol"], "exchange": "NASDAQ", "currency": "USD"},
+            "values": [{"datetime": "2026-01-05 15:00:00", "close": "120.50"}]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", quote)
+    for _ in range(2):
+        assert client.post("/api/market?symbol=AAPL").json()["points"][0]["price"] == 120.5
+    assert calls == ["AAPL"]
+    for i in range(7):
+        assert client.post(f"/api/market?symbol=T{i}").status_code == 200
+    assert client.post("/api/market?symbol=MSFT").status_code == 429
+    assert client.post("/api/market?symbol=AAPL").status_code == 200

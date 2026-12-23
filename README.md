@@ -29,9 +29,9 @@ Use synthetic data only on the public demo. Its storage is temporary. [Run Credi
 
 ### Does CreditLens analyze stocks?
 
-Open the [Stock analyzer](https://creditlens-india.vercel.app/#stocks), enter a ticker such as AAPL and select **Analyze stock**. The private demo requests the latest 60 one-minute bars from Twelve Data. Check the UTC timestamps, price range and percentage change across the displayed window. Run the search again to refresh. Market hours and plan coverage affect availability.
+Open the [Stock analyzer](https://creditlens-india.vercel.app/#stocks), enter a ticker such as AAPL and select **Analyze stock**. The analyzer requests the latest 60 one-minute bars from Twelve Data. Check the UTC timestamps, price range and percentage change across the displayed window. Results are cached for up to one minute per server instance. Market hours and plan coverage affect availability.
 
-For local use set `TWELVE_DATA_API_KEY` on the server. Set `CREDITLENS_DEMO_CODE` to restrict both stock lookups and Gemini requests on a public host. Keep credentials out of source control.
+For local use set `TWELVE_DATA_API_KEY` on the server. Set `CREDITLENS_DEMO_CODE` to restrict Gemini requests. Stock lookups are public and limited to eight upstream calls per minute per instance. Confirm public display rights before hosting. Keep credentials out of source control.
 
 ## Run locally
 
