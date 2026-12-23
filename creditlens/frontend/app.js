@@ -41,7 +41,6 @@ async function api(path,options={}){
   try{
     const response=await fetch(path,{...options,headers:{'X-CreditLens-Request':'1',...(options.body && !(options.body instanceof FormData)?{'Content-Type':'application/json'}:{}),...options.headers},signal:controller.signal});
     const data=await response.json();
-    if(response.status===403 && options.headers?.['X-Demo-Code'])demoCode='';
     if(!response.ok){
       const detail=typeof data.detail==='string'?data.detail:'Check the supplied fields and try again.';
       const err=new Error(detail);err.issues=data.issues||[];throw err;
@@ -196,10 +195,8 @@ document.addEventListener('submit',async event=>{
 document.addEventListener('click',async event=>{
   if(!event.target.closest('#narrative-button'))return;
   if(!$('#ai-consent').checked){$('#narrative-output').textContent='Please confirm sharing aggregate statistics first.';return;}
-  const access=await demoHeaders();
-  if(!access){$('#narrative-output').textContent='Commentary canceled. Select Generate commentary to try again.';return;}
   const button=$('#narrative-button'),output=$('#narrative-output');button.disabled=true;output.textContent='Generating optional commentary…';
-  try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',headers:access,body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
+  try{const result=await api('/api/statements/'+encodeURIComponent(state.report.id)+'/narrative',{method:'POST',body:JSON.stringify({consent:true})});output.textContent=result.text+'\n\nAI-generated commentary · '+result.provider+' · Verify against the source metrics.';}
   catch(err){output.textContent=err.message;}finally{button.disabled=false;}
 });
 async function boot(){
@@ -235,32 +232,14 @@ function setupSidebar(){
   compact.addEventListener('change', restore);
   restore();
 }
-let demoCode='';
 if(location.hash==='#stocks')state.view='market';
 setupSidebar();
 boot();
 
-const accessDialog=$('#access-dialog');
-$('#access-form').addEventListener('submit',event=>{
-  event.preventDefault();
-  demoCode=$('#access-code').value.trim();
-  accessDialog.close();
-});
-async function demoHeaders(){
-  if(state.capabilities.demo_locked===false)return {};
-  if(!demoCode){
-    await new Promise(resolve=>{
-      accessDialog.addEventListener('close',resolve,{once:true});
-      accessDialog.showModal();
-    });
-    $('#access-form').reset();
-  }
-  return demoCode?{'X-Demo-Code':demoCode}:null;
-}
 function marketView(){
   return '<section class="panel"><div class="panel-header"><div><h2>Look up a stock</h2><p>Enter a US ticker such as AAPL, MSFT or NVDA.</p></div></div>'+
     '<form id="stock-search"><input aria-label="Ticker symbol" required maxlength="15" value="AAPL" autocomplete="off"><button class="button primary">Analyze stock</button></form>'+
-    '<p class="small space-top">See the latest 60 one-minute bars. Quotes are cached for up to one minute. Closed markets show the last available session.</p></section>'+
+    '<p class="small space-top">Gemini summarizes the latest 60 one-minute bars using price statistics only. Quotes are cached for up to one minute. Closed markets show the last available session.</p></section>'+
     '<div id="stock-result" class="space-top" role="status"></div>';
 }
 function drawStock(data){
@@ -289,7 +268,19 @@ document.addEventListener('submit',async event=>{
   button.disabled=true;output.textContent='Requesting prices from Twelve Data…';
   try{
     const data=await api('/api/market?symbol='+encodeURIComponent(symbol),{method:'POST'});
-    output.innerHTML=drawStock(data);
+    output.innerHTML=drawStock(data)+
+      '<section class="panel space-top"><h2>Gemini · Price analysis</h2>'+
+      '<p class="narrative-text" id="stock-summary" role="status">Analyzing this price window…</p>'+
+      '<p class="small">AI-generated from the displayed prices only. Check the figures against the chart. No news or company financials are included.</p></section>';
+    const summary=output.querySelector('#stock-summary');
+    const params=new URLSearchParams({symbol,revision:data.revision});
+    api('/api/market/analysis?'+params,{method:'POST'}).then(result=>{
+      summary.textContent=result.text;
+      summary.dataset.status='ready';
+    }).catch(err=>{
+      summary.textContent=err.message;
+      summary.dataset.status='error';
+    });
   }catch(err){output.textContent=err.message;}
   finally{button.disabled=false;}
 });

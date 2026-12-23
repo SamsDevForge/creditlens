@@ -144,9 +144,7 @@ def test_ai_provider_failure_does_not_leak_provider_response(client, monkeypatch
     response = client.post(f"/api/statements/{key}/narrative", json={"consent": True})
     assert response.status_code == 502 and "provider-sensitive" not in response.text
 
-def test_demo_gate(client, monkeypatch):
-    monkeypatch.setenv("CREDITLENS_DEMO_CODE", "test-code")
-    assert client.post("/api/statements/test/narrative", json={"consent": True}).status_code == 403
+def test_market_validation(client, monkeypatch):
     assert client.post("/api/market?symbol=AAPL,MSFT").status_code == 422
     monkeypatch.delenv("TWELVE_DATA_API_KEY", raising=False)
     assert client.post("/api/market?symbol=AAPL").status_code == 503
@@ -154,7 +152,6 @@ def test_demo_gate(client, monkeypatch):
 
 def test_direct_quotes(client, monkeypatch):
     import httpx
-    monkeypatch.setenv("CREDITLENS_DEMO_CODE", "test-code")
     monkeypatch.setenv("TWELVE_DATA_API_KEY", "test-key-not-real")
     calls = []
 
@@ -172,3 +169,32 @@ def test_direct_quotes(client, monkeypatch):
         assert client.post(f"/api/market?symbol=T{i}").status_code == 200
     assert client.post("/api/market?symbol=MSFT").status_code == 429
     assert client.post("/api/market?symbol=AAPL").status_code == 200
+
+
+def test_stock_summary_matches_chart_and_reuses_result(client, monkeypatch):
+    import httpx
+    import json
+    monkeypatch.setenv("TWELVE_DATA_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    real_client = httpx.AsyncClient
+    calls = []
+
+    def handler(request):
+        if request.url.host == "api.twelvedata.com":
+            return httpx.Response(200, json={
+                "meta": {"symbol": "AAPL", "exchange": "NASDAQ", "currency": "USD"},
+                "values": [{"datetime": "2026-01-05 15:01:00", "close": "105"},
+                           {"datetime": "2026-01-05 15:00:00", "close": "100"}]})
+        facts = json.loads(json.loads(request.content)["contents"][0]["parts"][0]["text"])
+        assert facts["change_percent"] == 5 and facts["latest_close"] == 105
+        assert facts["rising_steps"] == 1 and "points" not in facts
+        calls.append(facts)
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "AAPL gained 5%."}]}}]})
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    quote = client.post("/api/market?symbol=AAPL").json()
+    path = "/api/market/analysis?symbol=AAPL&revision="
+    assert client.post(path + "0" * 64).status_code == 409
+    for _ in range(2):
+        assert client.post(path + quote["revision"]).json()["text"] == "AAPL gained 5%."
+    assert len(calls) == 1

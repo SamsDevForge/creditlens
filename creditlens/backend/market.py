@@ -3,26 +3,17 @@ from collections import deque
 from time import monotonic
 import math
 import os
-import secrets
+import hashlib
+import json
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 
 market = APIRouter()
-
-
-def check_access(request: Request):
-    expected = os.getenv("CREDITLENS_DEMO_CODE")
-    if not expected:
-        if os.getenv("VERCEL") or request.url.hostname not in ("localhost", "127.0.0.1", "testserver"):
-            raise HTTPException(503, "Private demo access has not been configured.")
-        return
-    supplied = request.headers.get("x-demo-code", "")
-    if not secrets.compare_digest(expected.encode(), supplied.encode()):
-        raise HTTPException(403, "Enter your private demo code to continue.")
+SYMBOL = r"^[A-Z][A-Z0-9.-]{0,14}$"
 
 
 @market.post("/api/market")
-async def snapshot(request: Request, symbol: str = Query(pattern=r"^[A-Z][A-Z0-9.-]{0,14}$")):
+async def snapshot(request: Request, symbol: str = Query(pattern=SYMBOL)):
     key = os.getenv("TWELVE_DATA_API_KEY")
     if not key:
         raise HTTPException(503, "Twelve Data is not configured.")
@@ -61,6 +52,7 @@ async def snapshot(request: Request, symbol: str = Query(pattern=r"^[A-Z][A-Z0-9
             raise ValueError
         result = {"symbol": meta["symbol"], "exchange": meta["exchange"], "currency": meta["currency"],
                   "points": sorted(points, key=lambda p: p["time"])}
+        result["revision"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
         state.quotes[symbol] = (now, result)
         return result
     except (httpx.HTTPError, KeyError, TypeError, ValueError, AttributeError):

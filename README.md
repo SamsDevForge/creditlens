@@ -31,7 +31,7 @@ Use synthetic data only on the public demo. Its storage is temporary. [Run Credi
 
 Open the [Stock analyzer](https://creditlens-india.vercel.app/#stocks), enter a ticker such as AAPL and select **Analyze stock**. The analyzer requests the latest 60 one-minute bars from Twelve Data. Check the UTC timestamps, price range and percentage change across the displayed window. Results are cached for up to one minute per server instance. Market hours and plan coverage affect availability.
 
-For local use set `TWELVE_DATA_API_KEY` on the server. Set `CREDITLENS_DEMO_CODE` to restrict Gemini requests. Stock lookups are public and limited to eight upstream calls per minute per instance. Confirm public display rights before hosting. Keep credentials out of source control.
+For local use set `TWELVE_DATA_API_KEY` on the server. Set `GEMINI_API_KEY` for automatic stock commentary. Gemini receives the ticker, exchange, currency and summary statistics from the displayed price window. Statement commentary still requires consent. Each server instance allows five Gemini requests per minute and reuses recent stock summaries for identical snapshots. Stock lookups are public and limited to eight upstream calls per minute per instance. Confirm public display rights before hosting. Keep credentials out of source control.
 
 ## Run locally
 
